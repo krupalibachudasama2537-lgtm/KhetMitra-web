@@ -534,7 +534,8 @@ export interface MandiRow {
   mandi: string
   distanceKm: number
   price: number // ₹ / quintal
-  change: number // % vs last week
+  /** % vs last week. null when there is no price history to compare against (live feed) */
+  change: number | null
 }
 
 export interface MarketData {
@@ -542,6 +543,10 @@ export interface MarketData {
   mandi: MandiRow[]
   best: { crop: string; mandi: string; date: string; price: number; extraPerQ: number }
   trend: { date: string; price: number; msp: number }[]
+  /** 'live' = mandi prices come from Agmarknet; anything else is demo data */
+  source?: 'live' | 'demo'
+  /** date of the newest live price, YYYY-MM-DD */
+  asOf?: string
 }
 
 /* ---- Mesh ---- */

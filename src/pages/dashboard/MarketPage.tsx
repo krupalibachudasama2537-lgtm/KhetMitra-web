@@ -94,13 +94,17 @@ function MarketContent({ data }: { data: MarketData }) {
               {t('dash.market.bestTitle')}
             </p>
             <p className="mt-3 text-xl font-semibold leading-snug tracking-tight">
-              {t('dash.market.bestBody', { crop: term(data.best.crop), mandi: term(data.best.mandi), day: fmt.relativeDay(data.best.date) })}
+              {data.source === 'live'
+                ? t('dash.market.bestBodyLive', { crop: term(data.best.crop), mandi: term(data.best.mandi) })
+                : t('dash.market.bestBody', { crop: term(data.best.crop), mandi: term(data.best.mandi), day: fmt.relativeDay(data.best.date) })}
             </p>
             <p className="mt-4 text-3xl font-semibold tabular-nums tracking-tight">
               {fmt.inr(data.best.price)}
               <span className="text-sm font-medium text-white/70"> {t('dash.market.perQ')}</span>
             </p>
-            <p className="mt-2 inline-flex rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold">{t('dash.market.extra', { value: data.best.extraPerQ })}</p>
+            {data.best.extraPerQ > 0 && (
+              <p className="mt-2 inline-flex rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold">{t('dash.market.extra', { value: data.best.extraPerQ })}</p>
+            )}
           </div>
         </Card>
       </div>
@@ -145,11 +149,17 @@ function MarketContent({ data }: { data: MarketData }) {
                         </TableCell>
                         <TableCell className="text-right font-semibold tabular-nums">{fmt.inr(m.price)}</TableCell>
                         <TableCell className="text-right">
-                          <span className={cn('inline-flex items-center gap-0.5 text-xs font-semibold tabular-nums', m.change >= 0 ? 'text-ok' : 'text-crit')}>
-                            {m.change >= 0 ? <ArrowUpRight aria-hidden className="size-3.5" /> : <ArrowDownRight aria-hidden className="size-3.5" />}
-                            <span className="sr-only">{m.change >= 0 ? t('dash.market.changeUp') : t('dash.market.changeDown')} </span>
-                            {Math.abs(m.change)}%
-                          </span>
+                          {m.change === null ? (
+                            <span aria-label={t('dash.market.changeNone')} className="text-xs text-ink/40">
+                              —
+                            </span>
+                          ) : (
+                            <span className={cn('inline-flex items-center gap-0.5 text-xs font-semibold tabular-nums', m.change >= 0 ? 'text-ok' : 'text-crit')}>
+                              {m.change >= 0 ? <ArrowUpRight aria-hidden className="size-3.5" /> : <ArrowDownRight aria-hidden className="size-3.5" />}
+                              <span className="sr-only">{m.change >= 0 ? t('dash.market.changeUp') : t('dash.market.changeDown')} </span>
+                              {Math.abs(m.change)}%
+                            </span>
+                          )}
                         </TableCell>
                       </TableRow>
                     )
@@ -158,6 +168,11 @@ function MarketContent({ data }: { data: MarketData }) {
               </Table>
             ) : (
               <EmptyState icon={Store} body={t('dash.market.empty')} />
+            )}
+            {rows.length > 0 && (
+              <p className="px-3 pt-3 text-caption text-ink/60">
+                {data.source === 'live' && data.asOf ? t('dash.market.liveNote', { date: fmt.date(data.asOf) }) : t('dash.market.demoNote')}
+              </p>
             )}
           </CardContent>
         </Card>
@@ -182,6 +197,7 @@ function MarketContent({ data }: { data: MarketData }) {
             ) : (
               <EmptyState body={t('dash.market.empty')} />
             )}
+            {data.source === 'live' && data.trend.length > 0 && <p className="pt-3 text-caption text-ink/60">{t('dash.market.trendDemo')}</p>}
           </CardContent>
         </Card>
       </div>

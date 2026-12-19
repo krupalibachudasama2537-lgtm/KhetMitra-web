@@ -58,6 +58,7 @@ import type {
 
 import { calculateFertilizerPlan } from '@/data/fertilizerRules'
 import { simulator } from '@/lib/simulator'
+import { fetchLiveMandi, mergeLiveMandi } from '@/lib/mandi'
 import { fetchLiveWeather } from '@/lib/weather'
 
 export const API_BASE_URL = import.meta.env.VITE_API_URL as string | undefined
@@ -318,7 +319,13 @@ export const api = {
   /* ===== market & grain ===== */
 
   async getMarket(farmId: string): Promise<MarketData> {
-    if (shouldMock()) return mock(mockMarket(), (v) => ({ ...v, grains: [], mandi: [], trend: [] }))
+    if (shouldMock()) {
+      const empty = (v: MarketData): MarketData => ({ ...v, grains: [], mandi: [], trend: [] })
+      const demo = mockMarket()
+      // Forced slow/empty/error demo states stay pure mock; otherwise try live Agmarknet prices
+      const live = getMockMode() === 'normal' ? await fetchLiveMandi() : null
+      return mock(live ? mergeLiveMandi(demo, live) : demo, empty)
+    }
     return http(`/farms/${farmId}/market`)
   },
 

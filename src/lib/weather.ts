@@ -21,10 +21,11 @@ export interface FarmCoordinates {
 
 export const FARM_LOCATIONS: Record<string, FarmCoordinates> = {
   'farm-main': {
-    lat: 23.22,
-    lon: 72.65,
-    village: 'Gandhinagar',
-    district: 'Gandhinagar',
+    // Kotda Sangani, Rajkot. Approximate: replace with the exact farm coordinates.
+    lat: 22.05,
+    lon: 70.85,
+    village: 'Kotda Sangani',
+    district: 'Rajkot',
     state: 'Gujarat',
   },
   'farm-river': {

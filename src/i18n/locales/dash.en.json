@@ -449,7 +449,12 @@
     "msp": "MSP",
     "empty": "No mandi prices available right now.",
     "grainEmpty": "No grain moisture tests yet.",
-    "perQ": "/ quintal"
+    "perQ": "/ quintal",
+    "bestBodyLive": "Best price today: {{crop}} at {{mandi}}",
+    "changeNone": "No weekly data yet",
+    "liveNote": "Live prices from Agmarknet (data.gov.in) · {{date}}",
+    "demoNote": "Demo prices. Live feed is not connected.",
+    "trendDemo": "Sample trend. Price history is not logged yet."
   },
   "mesh": {
     "title": "Stations (Mesh)",
