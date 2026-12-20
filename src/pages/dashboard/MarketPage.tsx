@@ -183,7 +183,9 @@ function MarketContent({ data }: { data: MarketData }) {
             <CardTitle>{t('dash.market.trendTitle', { crop: term(data.best.crop) })}</CardTitle>
           </CardHeader>
           <CardContent>
-            {data.trend.length ? (
+            {data.source === 'live' ? (
+              <EmptyState body={t('dash.market.trendPending')} />
+            ) : data.trend.length ? (
               <TimeSeriesChart
                 data={data.trend}
                 xKey="date"
@@ -197,7 +199,6 @@ function MarketContent({ data }: { data: MarketData }) {
             ) : (
               <EmptyState body={t('dash.market.empty')} />
             )}
-            {data.source === 'live' && data.trend.length > 0 && <p className="pt-3 text-caption text-ink/60">{t('dash.market.trendDemo')}</p>}
           </CardContent>
         </Card>
       </div>

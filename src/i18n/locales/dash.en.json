@@ -454,7 +454,8 @@
     "changeNone": "No weekly data yet",
     "liveNote": "Live prices from Agmarknet (data.gov.in) · {{date}}",
     "demoNote": "Demo prices. Live feed is not connected.",
-    "trendDemo": "Sample trend. Price history is not logged yet."
+    "trendDemo": "Sample trend. Price history is not logged yet.",
+    "trendPending": "Price history will appear once daily price logging starts."
   },
   "mesh": {
     "title": "Stations (Mesh)",
