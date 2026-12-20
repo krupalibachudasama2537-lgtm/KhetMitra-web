@@ -129,7 +129,8 @@
     "skipRain": "Rain expected tomorrow ({{chance}}% chance). Skip irrigation to conserve water.",
     "topdress": "Top-dress {{bags}} bags/acre {{name}} this week",
     "scout": "{{pest}} rising in village. Check 10 plants today.",
-    "sell": "{{crop}} is ready. Best price at {{mandi}}."
+    "sell": "{{crop}} is ready. Best price at {{mandi}}.",
+    "checked": "Soil moisture is fine. No irrigation needed today."
   },
   "alertText": {
     "soilDry": "Soil too dry ({{value}}%)",
