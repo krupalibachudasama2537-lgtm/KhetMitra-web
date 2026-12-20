@@ -189,7 +189,7 @@ function MarketContent({ data }: { data: MarketData }) {
             <CardTitle>{t('dash.market.trendTitle', { crop: term(data.best.crop) })}</CardTitle>
           </CardHeader>
           <CardContent>
-            {data.source === 'live' || data.source === 'last' ? (
+            {(data.source === 'live' || data.source === 'last') && data.trend.length < 2 ? (
               <EmptyState body={t('dash.market.trendPending')} />
             ) : data.trend.length ? (
               <TimeSeriesChart
@@ -198,7 +198,7 @@ function MarketContent({ data }: { data: MarketData }) {
                 xFormatter={fmt.date}
                 series={[
                   { key: 'price', name: t('dash.market.price'), color: COLORS.brand, area: true },
-                  { key: 'msp', name: t('dash.market.msp'), color: COLORS.muted, dashed: true },
+                  ...(data.trend.some((p) => p.msp != null) ? [{ key: 'msp', name: t('dash.market.msp'), color: COLORS.muted, dashed: true }] : []),
                 ]}
                 height={250}
               />

@@ -58,7 +58,7 @@ import type {
 
 import { calculateFertilizerPlan } from '@/data/fertilizerRules'
 import { simulator } from '@/lib/simulator'
-import { fetchLiveMandi, mergeLiveMandi } from '@/lib/mandi'
+import { fetchLiveMandi, fetchMandiHistory, mergeLiveMandi } from '@/lib/mandi'
 import { fetchLiveWeather } from '@/lib/weather'
 
 export const API_BASE_URL = import.meta.env.VITE_API_URL as string | undefined
@@ -324,7 +324,8 @@ export const api = {
       const demo = mockMarket()
       // Forced slow/empty/error demo states stay pure mock; otherwise try live Agmarknet prices
       const live = getMockMode() === 'normal' ? await fetchLiveMandi() : null
-      return mock(live ? mergeLiveMandi(demo, live) : demo, empty)
+      const history = live ? await fetchMandiHistory() : []
+      return mock(live ? mergeLiveMandi(demo, live, history) : demo, empty)
     }
     return http(`/farms/${farmId}/market`)
   },

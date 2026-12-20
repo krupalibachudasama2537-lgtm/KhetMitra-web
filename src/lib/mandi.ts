@@ -6,8 +6,9 @@
  * offline, no recent prices) returns null so the caller keeps the demo data.
  *
  * What is live: today's modal price per crop per mandi, and which mandi pays most.
- * What is NOT live: weekly change % and the 14-day trend chart. Agmarknet's
- * current-price feed has no history, so those stay demo until prices are logged daily.
+ * Weekly change % and the 14-day trend come from our own price history: /api/mandi saves every
+ * price it fetches (and a daily cron does too), /api/mandi-history returns it. Until a few days
+ * are saved, change shows "—" and the chart shows a "history will appear" note.
  */
 import type { MandiRow, MarketData } from '@/data/types'
 
@@ -25,6 +26,13 @@ export interface LiveMandi {
   asOf: string
   /** true when today's feed was empty and the saved last-reported prices are used */
   stale?: boolean
+}
+
+export interface HistoryPoint {
+  date: string // YYYY-MM-DD
+  crop: string
+  mandi: string
+  price: number
 }
 
 const CACHE_TTL_MS = 30 * 60 * 1000
@@ -61,12 +69,42 @@ export async function fetchLiveMandi(): Promise<LiveMandi | null> {
   return data
 }
 
-/** Overlay live prices on the demo MarketData (grain lots and trend stay demo). */
-export function mergeLiveMandi(base: MarketData, live: LiveMandi): MarketData {
+let historyCache: { at: number; data: HistoryPoint[] } | null = null
+
+/** Saved daily prices from /api/mandi-history. Empty list if Redis is not connected or the call fails. */
+export async function fetchMandiHistory(): Promise<HistoryPoint[]> {
+  if (historyCache && Date.now() - historyCache.at < CACHE_TTL_MS) return historyCache.data
+  try {
+    const res = await fetch('/api/mandi-history', { signal: AbortSignal.timeout(9000) })
+    if (!res.ok) return []
+    const body = (await res.json()) as { points?: HistoryPoint[] }
+    const data = Array.isArray(body.points) ? body.points : []
+    historyCache = { at: Date.now(), data }
+    return data
+  } catch {
+    return []
+  }
+}
+
+const DAY_MS = 86_400_000
+const dayNum = (iso: string) => Math.floor(new Date(iso).getTime() / DAY_MS)
+
+/** % change vs the newest saved price that is at least 6 days older than `asOf`. null if there is none yet. */
+function weeklyChange(row: MandiRow, history: HistoryPoint[], asOf: string): number | null {
+  const limit = dayNum(asOf) - 6
+  const older = history.filter((p) => p.crop === row.crop && p.mandi === row.mandi && dayNum(p.date) <= limit)
+  if (!older.length) return null
+  const ref = older.reduce((a, b) => (b.date > a.date ? b : a))
+  if (!ref.price) return null
+  return Math.round(((row.price - ref.price) / ref.price) * 1000) / 10
+}
+
+/** Overlay live prices on the demo MarketData. Grain lots stay demo; change % and trend come from saved history. */
+export function mergeLiveMandi(base: MarketData, live: LiveMandi, history: HistoryPoint[] = []): MarketData {
   const hasRows = (crop: string) => live.rows.some((r) => r.crop === crop)
 
-  // Prefer the demo's headline crop so the (demo) trend chart still matches the title;
-  // otherwise a grain that is ready to sell, otherwise whichever crop we have prices for.
+  // Prefer the demo's headline crop; otherwise a grain that is ready to sell,
+  // otherwise whichever crop we have prices for.
   const ready = base.grains.filter((g) => g.moisture <= g.safeMax).map((g) => g.crop)
   const crop = [base.best.crop, ...ready, ...live.rows.map((r) => r.crop)].find(hasRows)!
 
@@ -74,9 +112,15 @@ export function mergeLiveMandi(base: MarketData, live: LiveMandi): MarketData {
   const top = cropRows.reduce((a, b) => (b.price > a.price ? b : a))
   const nearest = cropRows.reduce((a, b) => (b.distanceKm < a.distanceKm ? b : a))
 
+  const since = dayNum(live.asOf) - 13
+  const trend = history
+    .filter((p) => p.crop === crop && p.mandi === top.mandi && dayNum(p.date) >= since)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((p) => ({ date: p.date, price: p.price }))
+
   return {
     ...base,
-    mandi: live.rows,
+    mandi: live.rows.map((r) => ({ ...r, change: weeklyChange(r, history, live.asOf) })),
     best: {
       crop,
       mandi: top.mandi,
@@ -84,7 +128,7 @@ export function mergeLiveMandi(base: MarketData, live: LiveMandi): MarketData {
       price: top.price,
       extraPerQ: Math.max(0, top.price - nearest.price),
     },
-    trend: crop === base.best.crop ? base.trend : [],
+    trend,
     source: live.stale ? 'last' : 'live',
     asOf: live.asOf,
   }

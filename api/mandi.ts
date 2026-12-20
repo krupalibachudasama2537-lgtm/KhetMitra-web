@@ -34,6 +34,7 @@ const MANDIS = [
 
 interface Req {
   method?: string
+  url?: string
 }
 interface Res {
   status(code: number): Res
@@ -67,6 +68,25 @@ async function fetchCommodity(key: string, commodity: string): Promise<Agmarknet
     if (records.length) return records
   }
   return []
+}
+
+/**
+ * Price history: every successful fetch saves each (date | crop | mandi) → price into a Redis hash.
+ * Same field = same value, so repeating the call never creates duplicates. Needs an Upstash Redis
+ * database connected in Vercel (env KV_REST_API_URL + KV_REST_API_TOKEN). Without it, history is skipped.
+ * A daily Vercel Cron (vercel.json) calls /api/mandi?log=1 so history builds even with no visitors.
+ */
+async function logHistory(rows: { crop: string; mandi: string; price: number; date: string }[]) {
+  const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL
+  const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN
+  if (!url || !token) return
+  const args = rows.flatMap((r) => [`${r.date}|${r.crop}|${r.mandi}`, String(r.price)])
+  await fetch(url, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(['HSET', 'mandi:history', ...args]),
+    signal: AbortSignal.timeout(4000),
+  })
 }
 
 /** "19/12/2026" → "2026-12-19" */
@@ -122,7 +142,12 @@ export default async function handler(req: Req, res: Res) {
 
     if (!rows.length) return res.status(502).json({ error: 'No recent mandi prices found for the configured mandis' })
 
-    res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=86400')
+    // history logging must never break the response
+    await logHistory(rows).catch(() => undefined)
+
+    // the cron call (?log=1) must always run the function, so it is never served from cache
+    const isCron = (req.url ?? '').includes('log=1')
+    res.setHeader('Cache-Control', isCron ? 'no-store' : 's-maxage=3600, stale-while-revalidate=86400')
     return res.status(200).json({ rows, fetchedAt: new Date().toISOString() })
   } catch (err) {
     return res.status(502).json({ error: err instanceof Error ? err.message : 'Upstream failure' })
