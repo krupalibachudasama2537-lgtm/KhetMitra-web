@@ -23,16 +23,17 @@ export interface LiveMandi {
   rows: MandiRow[]
   /** newest price date in the feed, YYYY-MM-DD */
   asOf: string
+  /** true when today's feed was empty and the saved last-reported prices are used */
+  stale?: boolean
 }
 
 const CACHE_TTL_MS = 30 * 60 * 1000
 const CROP_ORDER = ['Wheat', 'Groundnut', 'Cotton', 'Cumin']
 let cache: { at: number; data: LiveMandi } | null = null
 
-export async function fetchLiveMandi(): Promise<LiveMandi | null> {
-  if (cache && Date.now() - cache.at < CACHE_TTL_MS) return cache.data
+async function load(url: string, stale: boolean): Promise<LiveMandi | null> {
   try {
-    const res = await fetch('/api/mandi', { signal: AbortSignal.timeout(9000) })
+    const res = await fetch(url, { signal: AbortSignal.timeout(9000) })
     if (!res.ok) return null
     const body = (await res.json()) as { rows?: ApiRow[] }
     if (!Array.isArray(body.rows) || !body.rows.length) return null
@@ -41,13 +42,23 @@ export async function fetchLiveMandi(): Promise<LiveMandi | null> {
       .sort((a, b) => CROP_ORDER.indexOf(a.crop) - CROP_ORDER.indexOf(b.crop) || b.price - a.price)
       .map((r) => ({ crop: r.crop, mandi: r.mandi, distanceKm: r.distanceKm, price: r.price, change: null }))
     const asOf = body.rows.reduce((max, r) => (r.date > max ? r.date : max), body.rows[0].date)
-
-    cache = { at: Date.now(), data: { rows, asOf } }
-    return cache.data
+    return { rows, asOf, stale }
   } catch {
     // not deployed on Vercel (e.g. plain `vite dev`), offline, or bad JSON
     return null
   }
+}
+
+/**
+ * Today's prices from /api/mandi. Agmarknet's feed is often empty on Sundays/holidays, so
+ * fall back to the last reported prices saved in public/mandi-snapshot.json (flagged stale,
+ * and shown with its date). Returns null only if both fail, and the caller shows demo data.
+ */
+export async function fetchLiveMandi(): Promise<LiveMandi | null> {
+  if (cache && Date.now() - cache.at < CACHE_TTL_MS) return cache.data
+  const data = (await load('/api/mandi', false)) ?? (await load('/mandi-snapshot.json', true))
+  if (data) cache = { at: Date.now(), data }
+  return data
 }
 
 /** Overlay live prices on the demo MarketData (grain lots and trend stay demo). */
@@ -69,12 +80,12 @@ export function mergeLiveMandi(base: MarketData, live: LiveMandi): MarketData {
     best: {
       crop,
       mandi: top.mandi,
-      date: new Date().toISOString(), // best price today, not a forecast
+      date: live.stale ? live.asOf : new Date().toISOString(), // best price on that day, not a forecast
       price: top.price,
       extraPerQ: Math.max(0, top.price - nearest.price),
     },
     trend: crop === base.best.crop ? base.trend : [],
-    source: 'live',
+    source: live.stale ? 'last' : 'live',
     asOf: live.asOf,
   }
 }

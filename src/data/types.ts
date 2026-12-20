@@ -543,8 +543,8 @@ export interface MarketData {
   mandi: MandiRow[]
   best: { crop: string; mandi: string; date: string; price: number; extraPerQ: number }
   trend: { date: string; price: number; msp: number }[]
-  /** 'live' = mandi prices come from Agmarknet; anything else is demo data */
-  source?: 'live' | 'demo'
+  /** 'live' = today's Agmarknet prices; 'last' = most recent reported prices (feed empty today); else demo */
+  source?: 'live' | 'last' | 'demo'
   /** date of the newest live price, YYYY-MM-DD */
   asOf?: string
 }

@@ -96,7 +96,9 @@ function MarketContent({ data }: { data: MarketData }) {
             <p className="mt-3 text-xl font-semibold leading-snug tracking-tight">
               {data.source === 'live'
                 ? t('dash.market.bestBodyLive', { crop: term(data.best.crop), mandi: term(data.best.mandi) })
-                : t('dash.market.bestBody', { crop: term(data.best.crop), mandi: term(data.best.mandi), day: fmt.relativeDay(data.best.date) })}
+                : data.source === 'last'
+                  ? t('dash.market.bestBodyLast', { crop: term(data.best.crop), mandi: term(data.best.mandi), date: fmt.date(data.asOf ?? data.best.date) })
+                  : t('dash.market.bestBody', { crop: term(data.best.crop), mandi: term(data.best.mandi), day: fmt.relativeDay(data.best.date) })}
             </p>
             <p className="mt-4 text-3xl font-semibold tabular-nums tracking-tight">
               {fmt.inr(data.best.price)}
@@ -171,7 +173,11 @@ function MarketContent({ data }: { data: MarketData }) {
             )}
             {rows.length > 0 && (
               <p className="px-3 pt-3 text-caption text-ink/60">
-                {data.source === 'live' && data.asOf ? t('dash.market.liveNote', { date: fmt.date(data.asOf) }) : t('dash.market.demoNote')}
+                {data.source === 'live' && data.asOf
+                  ? t('dash.market.liveNote', { date: fmt.date(data.asOf) })
+                  : data.source === 'last' && data.asOf
+                    ? t('dash.market.lastNote', { date: fmt.date(data.asOf) })
+                    : t('dash.market.demoNote')}
               </p>
             )}
           </CardContent>
@@ -183,7 +189,7 @@ function MarketContent({ data }: { data: MarketData }) {
             <CardTitle>{t('dash.market.trendTitle', { crop: term(data.best.crop) })}</CardTitle>
           </CardHeader>
           <CardContent>
-            {data.source === 'live' ? (
+            {data.source === 'live' || data.source === 'last' ? (
               <EmptyState body={t('dash.market.trendPending')} />
             ) : data.trend.length ? (
               <TimeSeriesChart

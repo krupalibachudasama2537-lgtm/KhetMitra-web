@@ -455,7 +455,9 @@
     "liveNote": "Live prices from Agmarknet (data.gov.in) · {{date}}",
     "demoNote": "Demo prices. Live feed is not connected.",
     "trendDemo": "Sample trend. Price history is not logged yet.",
-    "trendPending": "Price history will appear once daily price logging starts."
+    "trendPending": "Price history will appear once daily price logging starts.",
+    "bestBodyLast": "Best price on {{date}}: {{crop}} at {{mandi}}",
+    "lastNote": "Last reported prices from Agmarknet · {{date}}. Today's feed has no new rates yet."
   },
   "mesh": {
     "title": "Stations (Mesh)",

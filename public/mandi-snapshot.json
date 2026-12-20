@@ -1,0 +1,85 @@
+{
+ "rows": [
+  {
+   "crop": "Wheat",
+   "mandi": "Rajkot APMC",
+   "distanceKm": 18,
+   "price": 3050,
+   "min": 2775,
+   "max": 3355,
+   "date": "2026-12-19"
+  },
+  {
+   "crop": "Wheat",
+   "mandi": "Jasdan APMC",
+   "distanceKm": 26,
+   "price": 2750,
+   "min": 2500,
+   "max": 3350,
+   "date": "2026-12-19"
+  },
+  {
+   "crop": "Groundnut",
+   "mandi": "Rajkot APMC",
+   "distanceKm": 18,
+   "price": 7690,
+   "min": 5975,
+   "max": 8035,
+   "date": "2026-12-19"
+  },
+  {
+   "crop": "Groundnut",
+   "mandi": "Jasdan APMC",
+   "distanceKm": 26,
+   "price": 6700,
+   "min": 4500,
+   "max": 7750,
+   "date": "2026-12-19"
+  },
+  {
+   "crop": "Cotton",
+   "mandi": "Rajkot APMC",
+   "distanceKm": 18,
+   "price": 9575,
+   "min": 9250,
+   "max": 10000,
+   "date": "2026-12-19"
+  },
+  {
+   "crop": "Cotton",
+   "mandi": "Jasdan APMC",
+   "distanceKm": 26,
+   "price": 9550,
+   "min": 9000,
+   "max": 9825,
+   "date": "2026-12-19"
+  },
+  {
+   "crop": "Cumin",
+   "mandi": "Rajkot APMC",
+   "distanceKm": 18,
+   "price": 13575,
+   "min": 12501,
+   "max": 14095,
+   "date": "2026-12-19"
+  },
+  {
+   "crop": "Cumin",
+   "mandi": "Jasdan APMC",
+   "distanceKm": 26,
+   "price": 12833,
+   "min": 7750,
+   "max": 13460,
+   "date": "2026-12-19"
+  },
+  {
+   "crop": "Cumin",
+   "mandi": "Unjha APMC",
+   "distanceKm": 245,
+   "price": 17600,
+   "min": 15270,
+   "max": 18958,
+   "date": "2026-12-19"
+  }
+ ]
+}
