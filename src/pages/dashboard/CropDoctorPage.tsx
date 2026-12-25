@@ -1,19 +1,43 @@
 import { CheckCircle2, Leaf, Lightbulb } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AnalysisError, AnalyzingCard, ConfidenceBar, PhotoPreview } from '@/components/dashboard/diagnosis'
 import { ListenButton } from '@/components/dashboard/ListenButton'
 import { PhotoUpload } from '@/components/dashboard/PhotoUpload'
 import { EmptyState, PageHeader, StatusBadge } from '@/components/dashboard/states'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { SUPPORTED_CROPS } from '@/data/leafDiseases'
+import { useDashboard } from '@/hooks/useDashboard'
 import { useDiagnosis } from '@/hooks/useDiagnosis'
 import { useGlossary } from '@/hooks/useGlossary'
 import { api } from '@/lib/api'
+import { MIN_CONFIDENCE } from '@/lib/leafDiagnosis'
+import { LowConfidenceError } from '@/lib/leafErrors'
+import { leafScan } from '@/lib/leafScan'
+
+const AUTO = 'auto'
 
 export default function CropDoctorPage() {
   const { t } = useTranslation()
   const { g, loc, lang } = useGlossary()
   const diag = useDiagnosis(api.diagnoseLeaf)
+  const { farm } = useDashboard()
+
+  // The farmer picks the crop (default: the crop on this farm). The model then only chooses among that crop's problems.
+  const [choice, setChoice] = useState<string | null>(null)
+  const crop = choice ?? (farm && SUPPORTED_CROPS.includes(farm.crop) ? farm.crop : AUTO)
+  useEffect(() => {
+    leafScan.crop = crop === AUTO ? null : crop
+  }, [crop])
+  const pickCrop = (value: string) => {
+    leafScan.crop = value === AUTO ? null : value // set before re-running, the effect comes too late
+    setChoice(value)
+    if (diag.preview) diag.retry()
+  }
 
   return (
     <>
@@ -32,6 +56,23 @@ export default function CropDoctorPage() {
               <PhotoUpload title={t('dash.doctor.uploadTitle')} onSelect={diag.start} />
             </Card>
           )}
+          <Card className="p-4">
+            <Label htmlFor="crop-select">{t('dash.doctor.cropLabel')}</Label>
+            <Select value={crop} onValueChange={pickCrop}>
+              <SelectTrigger id="crop-select" className="mt-2">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={AUTO}>{t('dash.doctor.cropAuto')}</SelectItem>
+                {SUPPORTED_CROPS.map((c) => (
+                  <SelectItem key={c} value={c}>
+                    {g(c)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="mt-2 text-caption leading-relaxed text-ink/60">{t('dash.doctor.cropHint')}</p>
+          </Card>
           <Card>
             <CardHeader>
               <CardTitle>{t('dash.doctor.tipsTitle')}</CardTitle>
@@ -46,6 +87,7 @@ export default function CropDoctorPage() {
                   </li>
                 ))}
               </ul>
+              <p className="mt-3 rounded-xl bg-surface p-3 text-caption leading-relaxed text-ink/70">{t('dash.doctor.supported')}</p>
             </CardContent>
           </Card>
         </div>
@@ -57,7 +99,28 @@ export default function CropDoctorPage() {
             </Card>
           )}
           {diag.phase === 'analyzing' && <AnalyzingCard />}
-          {diag.phase === 'error' && <AnalysisError message={diag.error?.message} onRetry={diag.retry} />}
+          {diag.phase === 'error' &&
+            (diag.error?.name === 'LowConfidenceError' || diag.error?.name === 'NotALeafError' ? (
+              <Card role="alert" className="p-6 text-center">
+                <p className="text-sm font-semibold text-warn">
+                  {diag.error.name === 'NotALeafError' ? t('dash.doctor.notLeafTitle') : t('dash.doctor.unsureTitle')}
+                </p>
+                <p className="mt-2 text-body-sm leading-relaxed text-ink/70">
+                  {diag.error.name === 'NotALeafError' ? t('dash.doctor.notLeafBody') : t('dash.doctor.unsureBody')}
+                </p>
+                {import.meta.env.DEV && diag.error instanceof LowConfidenceError && (
+                  <p className="mt-3 font-mono text-caption text-ink/50">
+                    test info: closest {diag.error.best} {Math.round(diag.error.prob * 100)}%
+                    {diag.error.cropMass !== null && ` · crop match ${(diag.error.cropMass * 100).toFixed(1)}%`}
+                  </p>
+                )}
+                <Button variant="outline" size="sm" shape="rounded" className="mt-4" onClick={diag.reset}>
+                  {t('dash.doctor.newScan')}
+                </Button>
+              </Card>
+            ) : (
+              <AnalysisError message={diag.error?.message} onRetry={diag.retry} />
+            ))}
           {diag.phase === 'done' && diag.result && (
             <Card>
               <CardHeader>
@@ -70,6 +133,11 @@ export default function CropDoctorPage() {
               </CardHeader>
               <CardContent className="space-y-5">
                 <ConfidenceBar value={diag.result.confidence} />
+                {diag.result.confidence < MIN_CONFIDENCE && (
+                  <p role="status" className="rounded-xl bg-warn/10 p-3 text-sm leading-relaxed text-warn">
+                    {t('dash.doctor.lowConfNote')}
+                  </p>
+                )}
 
                 <div>
                   <h3 className="text-sm font-semibold">{t('dash.doctor.treatment')}</h3>

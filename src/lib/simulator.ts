@@ -9,6 +9,7 @@
  * - Supports simulated demo events ("Soil too dry", "Wild animal detected", "Pest outbreak", "Low battery").
  */
 
+import { fetchLiveFeed, liveSeries, LIVE_FARM_ID, LIVE_HISTORY_REFRESH_MS, LIVE_MAX_AGE_MS, LIVE_POLL_MS, type LiveFeed } from '@/lib/liveSensors'
 import {
   MOCK_ALERTS,
   MOCK_FARMER,
@@ -113,6 +114,12 @@ class StationSimulator {
   private messageLog: MessageLog[] = structuredClone(MOCK_MESSAGE_LOG)
   private wildlifeEvents: WildlifeEvent[] = structuredClone(MOCK_WILDLIFE)
   private timer: ReturnType<typeof setInterval> | null = null
+  private liveTimer: ReturnType<typeof setInterval> | null = null
+  /** time of the newest real station reading we have applied (ms since 1970); 0 = never */
+  private liveAt = 0
+  private lastFullAt = 0
+  private motionInit = false
+  private lastMotionT = ''
 
   constructor() {
     this.getFarmState('farm-main')
@@ -128,6 +135,73 @@ class StationSimulator {
     this.timer = setInterval(() => {
       this.tick()
     }, 5000)
+
+    // the real ESP32 station (if it is sending) takes over moisture, temperature, humidity and motion
+    if (!this.liveTimer) {
+      void this.pollLive()
+      this.liveTimer = setInterval(() => void this.pollLive(), LIVE_POLL_MS)
+    }
+  }
+
+  /** True while the real station is sending: its newest reading is younger than LIVE_MAX_AGE_MS. */
+  public isLive(farmId: string = LIVE_FARM_ID): boolean {
+    return farmId === LIVE_FARM_ID && Date.now() - this.liveAt < LIVE_MAX_AGE_MS
+  }
+
+  private async pollLive() {
+    // a hidden tab does not need data (this keeps the free Redis plan going)
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return
+    // full history when the station has just appeared and every few minutes; otherwise only the newest reading
+    const full = !this.isLive() || Date.now() - this.lastFullAt > LIVE_HISTORY_REFRESH_MS
+    const feed = await fetchLiveFeed(full)
+    if (!feed) return
+    if (feed.history) this.lastFullAt = Date.now()
+    this.applyLiveFeed(feed)
+  }
+
+  /** Puts a real station reading (and its history) into the farm state that every page reads. */
+  public applyLiveFeed(feed: LiveFeed) {
+    const r = feed.latest
+    if (!r || r.ageSec * 1000 >= LIVE_MAX_AGE_MS) return // station is silent: keep simulating
+
+    const farm = this.getFarmState(LIVE_FARM_ID)
+    this.liveAt = Date.now() - r.ageSec * 1000
+
+    farm.moisture = round(r.moisture, 1)
+    if (r.temperature !== null) farm.temperature = round(r.temperature, 1)
+    if (r.humidity !== null) farm.humidity = Math.round(r.humidity)
+
+    // the real past replaces the simulated past (pH and EC stay simulated)
+    if (feed.history) {
+      const fill = { moisture: farm.moisture, temperature: farm.temperature, humidity: farm.humidity, ph: farm.ph, ec: farm.ec }
+      const half = liveSeries(feed.history, 30, 49, fill)
+      farm.series24h = half
+      farm.history30 = half.map((p) => ({ ...p }))
+      farm.history15 = liveSeries(feed.history, 15, 25, fill)
+    }
+
+    // a movement event we have not seen yet becomes an alert (the first poll only remembers the newest one)
+    const newest = feed.events.at(-1)?.t ?? ''
+    if (!this.motionInit) {
+      this.motionInit = true
+      this.lastMotionT = newest
+    } else {
+      for (const e of feed.events) {
+        if (e.t > this.lastMotionT) {
+          this.lastMotionT = e.t
+          farm.alerts.unshift({
+            id: `al-live-${e.t}`,
+            type: 'animal',
+            severity: 'warn',
+            time: e.t,
+            channels: ['dashboard'],
+            params: { animal: 'Movement', zone: 'Station' },
+          })
+        }
+      }
+    }
+
+    this.notify()
   }
 
   public subscribe(listener: Listener): () => void {
@@ -164,12 +238,17 @@ class StationSimulator {
     const isDay = checkDaytime(now)
 
     this.farms.forEach((farm) => {
-      // 1. Temperature & Humidity (continuous day-night diurnal cycle)
-      const targetTemp = 27 + diurnal * 6 + (Math.random() - 0.5) * 0.4
-      const targetHum = 58 - diurnal * 20 + (Math.random() - 0.5) * 1.5
+      // while the real station is sending, moisture, temperature and humidity are its numbers, not simulated ones
+      const real = this.isLive(farm.farmId)
 
-      farm.temperature = round(farm.temperature * 0.85 + targetTemp * 0.15 + (Math.random() - 0.5) * 0.1, 1)
-      farm.humidity = Math.round(farm.humidity * 0.85 + targetHum * 0.15 + (Math.random() - 0.5) * 0.5)
+      // 1. Temperature & Humidity (continuous day-night diurnal cycle)
+      if (!real) {
+        const targetTemp = 27 + diurnal * 6 + (Math.random() - 0.5) * 0.4
+        const targetHum = 58 - diurnal * 20 + (Math.random() - 0.5) * 1.5
+
+        farm.temperature = round(farm.temperature * 0.85 + targetTemp * 0.15 + (Math.random() - 0.5) * 0.1, 1)
+        farm.humidity = Math.round(farm.humidity * 0.85 + targetHum * 0.15 + (Math.random() - 0.5) * 0.5)
+      }
 
       // 2. pH and EC (stable with minor sensor noise)
       farm.ph = round(farm.basePh + (Math.random() - 0.5) * 0.04, 2)
@@ -186,7 +265,9 @@ class StationSimulator {
       }
 
       // 4. Soil moisture dynamics (pump ON => jumps up; pump OFF => slowly drops)
-      if (farm.pump.on) {
+      if (real) {
+        // the real soil sensor decides
+      } else if (farm.pump.on) {
         // Pump is irrigating: moisture rises steadily
         farm.moisture = Math.min(54, round(farm.moisture + 0.5 + Math.random() * 0.3, 1))
       } else {

@@ -58,6 +58,8 @@ import type {
 
 import { calculateFertilizerPlan } from '@/data/fertilizerRules'
 import { simulator } from '@/lib/simulator'
+import { isCropModelAvailable } from '@/lib/cropModel'
+import { diagnoseWithModel } from '@/lib/leafDiagnosis'
 import { fetchLiveMandi, fetchMandiHistory, mergeLiveMandi } from '@/lib/mandi'
 import { fetchLiveWeather } from '@/lib/weather'
 
@@ -250,9 +252,16 @@ export const api = {
 
   /* ===== crop doctor / pest watch ===== */
 
-  /** Runs the on-device (offline) leaf model – mocked with a 2 s delay, or a real upload if a backend is configured */
+  /**
+   * Runs the on-device leaf model (TensorFlow.js, files in public/models/crop-doctor/). Until those files
+   * are added it falls back to the old demo behaviour (fixed sample answer, not a real diagnosis).
+   * Demo-data modes slow/empty/error keep using the mock so their states can still be shown.
+   */
   async diagnoseLeaf(file: File): Promise<DiseaseDiagnosis> {
-    if (shouldMock()) return mock(pickByFile(file, MOCK_DISEASES), undefined, 2000)
+    if (shouldMock()) {
+      if (getMockMode() === 'normal' && (await isCropModelAvailable())) return diagnoseWithModel(file)
+      return mock(pickByFile(file, MOCK_DISEASES), undefined, 2000)
+    }
     const form = new FormData()
     form.append('photo', file)
     return http('/diagnose/leaf', { method: 'POST', body: form })

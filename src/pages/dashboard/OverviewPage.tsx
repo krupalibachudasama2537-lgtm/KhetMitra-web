@@ -30,6 +30,7 @@ import type { RecommendationKind, Weather, WeatherCondition } from '@/data/types
 import { useApi } from '@/hooks/useApi'
 import { useDashboard } from '@/hooks/useDashboard'
 import { useFormatters } from '@/hooks/useFormatters'
+import { useLiveStation } from '@/hooks/useLiveStation'
 import { useGlossary } from '@/hooks/useGlossary'
 import { ListenButton } from '@/components/dashboard/ListenButton'
 import { api } from '@/lib/api'
@@ -78,6 +79,7 @@ const REC_ICON: Record<RecommendationKind, LucideIcon> = {
 }
 
 export default function OverviewPage() {
+  const live = useLiveStation()
   const { t } = useTranslation()
   const { g, gp } = useGlossary()
   const { farmId, farm, farmer } = useDashboard()
@@ -124,6 +126,7 @@ export default function OverviewPage() {
                   <KpiCard
                     key={k.id}
                     kpi={k}
+                    demo={live && (k.id === 'ph' || k.id === 'ec' || k.id === 'battery')}
                     trend={k.id === 'battery' ? undefined : data.series24h.map((p) => p[k.id as Exclude<typeof k.id, 'battery'>])}
                   />
                 ))}

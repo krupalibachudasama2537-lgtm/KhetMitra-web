@@ -10,7 +10,7 @@ import { StatusBadge } from './states'
 
 
 /** Small metric card: label, value + unit, status and change vs 24 h ago */
-export function KpiCard({ kpi, trend }: { kpi: Kpi; trend?: number[] }) {
+export function KpiCard({ kpi, trend, demo }: { kpi: Kpi; trend?: number[]; demo?: boolean }) {
   const { t } = useTranslation()
   const Icon = METRIC_ICON[kpi.id]
   const up = kpi.delta > 0
@@ -23,6 +23,7 @@ export function KpiCard({ kpi, trend }: { kpi: Kpi; trend?: number[] }) {
         <span className="flex min-w-0 items-center gap-2 text-xs font-medium text-ink/60">
           <Icon className="size-4 shrink-0 text-ink/60" />
           <span className="truncate">{t(`dash.metrics.${kpi.id}`)}</span>
+          {demo && <span className="shrink-0 rounded-full bg-ink/5 px-1.5 py-0.5 text-2xs font-medium text-ink/50">{t('dash.common.demo')}</span>}
         </span>
         {kpi.status !== 'ok' && <StatusBadge status={kpi.status} className="shrink-0" />}
       </div>

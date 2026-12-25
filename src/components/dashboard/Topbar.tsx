@@ -34,20 +34,22 @@ import { translateParams } from '@/lib/glossary'
 import { getVoiceLang } from '@/lib/voice'
 import { cn } from '@/lib/utils'
 import { ListenButton } from './ListenButton'
+import { useLiveStation } from '@/hooks/useLiveStation'
 import { StatusDot } from './states'
 
 function SimulationBadge({ className }: { className?: string }) {
   const { t } = useTranslation()
+  const live = useLiveStation()
   return (
     <span
       className={cn(
         'inline-flex items-center gap-1.5 rounded-full border border-brand/25 bg-brand-soft/70 px-2.5 py-1 text-2xs font-semibold text-brand',
         className,
       )}
-      title="Live 5s station simulator active"
+      title={live ? t('dash.top.liveHint') : 'Live 5s station simulator active'}
     >
       <span className="size-1.5 animate-pulse rounded-full bg-brand" />
-      {t('dash.top.simMode')}
+      {live ? t('dash.top.liveMode') : t('dash.top.simMode')}
     </span>
   )
 }

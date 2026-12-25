@@ -36,6 +36,8 @@
     "profile": "Profile",
     "speaking": "Speaking…",
     "simMode": "Simulation mode",
+    "liveMode": "Live sensors",
+    "liveHint": "Soil moisture, air temperature, humidity and movement are live from the station. pH, salinity, battery and the pump are still simulated.",
     "simulateEvent": "Simulate event",
     "eventSoilDry": "Soil too dry",
     "eventAnimal": "Wild animal detected",
@@ -54,6 +56,7 @@
     "toastRainForecast": "Rain expected tomorrow (85% chance, 18.5 mm). Irrigation advice updated to skip."
   },
   "common": {
+    "demo": "demo",
     "retry": "Try again",
     "errorTitle": "Couldn't load this data",
     "errorBody": "The station may be offline or out of network. Your last saved readings are safe.",
@@ -90,7 +93,7 @@
   },
   "metrics": {
     "moisture": "Soil moisture",
-    "temperature": "Soil temp",
+    "temperature": "Air temp",
     "humidity": "Air humidity",
     "ph": "Soil pH",
     "ec": "Salinity (EC)",
@@ -301,6 +304,15 @@
     "offline": "Works offline",
     "failed": "Analysis failed",
     "emptyResult": "Your diagnosis will appear here.",
+    "supported": "The model knows these 15 crops: groundnut, cotton, wheat, maize, rice, sugarcane, tomato, potato, chilli, grape, citrus, papaya, cashew, cassava and soybean. For other crops (such as cumin) the answer may be wrong.",
+    "unsureTitle": "Not sure about this photo",
+    "unsureBody": "The model could not recognise the leaf clearly. Take a close, well-lit photo of a single leaf from one of the supported crops and try again.",
+    "cropLabel": "Which crop is this leaf from?",
+    "cropAuto": "Not sure (let the model guess)",
+    "cropHint": "Choosing the crop makes the answer much more reliable.",
+    "notLeafTitle": "This does not look like a leaf",
+    "notLeafBody": "The photo has hardly any plant colour. Take a close, well-lit photo of a single leaf and try again.",
+    "lowConfNote": "Low confidence: treat this as a guess only. Show a fresh leaf to your KVK or agriculture officer before spending on sprays.",
     "listenGu": "Listen in Gujarati",
     "photoAlt": "Your photo being checked"
   },
