@@ -110,8 +110,8 @@ export default function OverviewPage() {
         subtitle={farm ? t('dash.overview.subtitle', { farm: g(farm.name), crop: g(farm.crop), stage: g(farm.cropStage) }) : undefined}
         actions={
           <Badge variant="outline" className="gap-1.5">
-            <span className="size-1.5 animate-pulse rounded-full bg-ok" />
-            {t('dash.common.live')}
+            <span className={cn('size-1.5 rounded-full', live ? 'animate-pulse bg-ok' : 'bg-ink/30')} />
+            {live ? t('dash.common.live') : t('dash.top.simMode')}
           </Badge>
         }
       />

@@ -19,6 +19,7 @@ import type { MetricId, NpkEntry, SoilData, Status } from '@/data/types'
 import { useApi } from '@/hooks/useApi'
 import { useDashboard } from '@/hooks/useDashboard'
 import { useFormatters } from '@/hooks/useFormatters'
+import { useLiveStation } from '@/hooks/useLiveStation'
 import { api } from '@/lib/api'
 import { simulator } from '@/lib/simulator'
 import { COLORS } from '@/lib/status'
@@ -97,6 +98,7 @@ export default function SoilPage() {
 function SoilContent({ data, onNpkSaved }: { data: SoilData; onNpkSaved: (npk: NpkEntry) => void }) {
   const { t } = useTranslation()
   const fmt = useFormatters()
+  const live = useLiveStation()
   const [step, setStep] = useState<'15' | '30'>('15')
   const [metric, setMetric] = useState<HistoryMetric>('moisture')
   const dry = data.live.moisture < data.dryThreshold
@@ -125,9 +127,9 @@ function SoilContent({ data, onNpkSaved }: { data: SoilData; onNpkSaved: (npk: N
       {/* live readings */}
       <div>
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-sm font-semibold">{t('dash.soil.liveTitle')}</h2>
+          <h2 className="text-sm font-semibold">{live ? t('dash.soil.liveTitle') : t('dash.top.simMode')}</h2>
           <span className="inline-flex items-center gap-1.5 text-caption text-ink/60">
-            <span className="size-1.5 animate-pulse rounded-full bg-ok" />
+            <span className={cn('size-1.5 rounded-full', live ? 'animate-pulse bg-ok' : 'bg-ink/30')} />
             {t('dash.soil.updated', { time: fmt.ago(data.live.updatedAt) })}
           </span>
         </div>
