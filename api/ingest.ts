@@ -6,10 +6,17 @@
  *   DEVICE_KEY                      a long random string; the ESP32 sends the same string in the x-device-key header
  *   KV_REST_API_URL / KV_REST_API_TOKEN   the Upstash Redis connection (added automatically when Redis is connected)
  *
+ * Telegram alerts (optional; without the first two variables no alert is sent):
+ *   TELEGRAM_BOT_TOKEN              from @BotFather
+ *   TELEGRAM_CHAT_ID                who gets the messages (several: separate with commas)
+ *   ALERT_LANG                      en, hi or gu (default hi); several with commas, e.g. gu,hi,en (one message with all of them)
+ *
  * What is stored in Redis:
  *   sensor:latest   hash   the newest reading (+ time)
  *   sensor:history  list   one reading per minute, newest first, 24 h
  *   sensor:events   list   motion events (at most one per 30 s), newest first
+ *   alert:dry       lock   "dry soil" already sent (6 h, or until the soil is wet again)
+ *   alert:motion    lock   "movement" already sent (10 min)
  */
 import { timingSafeEqual } from 'node:crypto'
 
@@ -47,6 +54,88 @@ function sameKey(a: string, b: string): boolean {
 }
 
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null)
+
+// ---- Telegram alerts ----
+
+const DRY_BELOW = 25 // %, the same limit at which the dashboard marks moisture critical
+const WET_AGAIN = 30 // %, only after this can a new "dry" alert be sent (stops repeats when the value hovers near 25)
+const DRY_REPEAT_SEC = 6 * 60 * 60 // still dry: remind after this long
+const MOTION_REPEAT_SEC = 10 * 60
+
+const TEXT = {
+  en: {
+    dry: (m: number) => `KhetMitra: the field is dry. Soil moisture is ${m}% (limit ${DRY_BELOW}%). Please check and irrigate.`,
+    motion: 'KhetMitra: movement detected near the station. The sensor cannot tell what moved. Please check.',
+  },
+  hi: {
+    dry: (m: number) => `KhetMitra: खेत सूखा है। मिट्टी की नमी ${m}% है (सीमा ${DRY_BELOW}%)। जाँच कर सिंचाई करें।`,
+    motion: 'KhetMitra: स्टेशन के पास हलचल हुई है। सेंसर यह नहीं बता सकता कि क्या हिला। कृपया जाँच करें।',
+  },
+  gu: {
+    dry: (m: number) => `KhetMitra: ખેતર સૂકું છે. જમીનનો ભેજ ${m}% છે (મર્યાદા ${DRY_BELOW}%). તપાસીને પિયત આપો.`,
+    motion: 'KhetMitra: સ્ટેશન પાસે હલચલ થઈ છે. શું હલ્યું તે સેન્સર કહી શકતું નથી. કૃપા કરી તપાસો.',
+  },
+}
+
+/** ALERT_LANG "gu,hi,en" → those languages in that order. Unknown names are skipped; nothing valid means Hindi. */
+function alertLangs(value: string | undefined) {
+  const list = (value ?? '').split(',').map((l) => l.trim().toLowerCase())
+  const known = list.filter((l): l is keyof typeof TEXT => l === 'en' || l === 'hi' || l === 'gu')
+  return known.length ? [...new Set(known)] : (['hi'] as const)
+}
+
+type AlertResult = 'sent' | 'already-sent' | 'failed'
+
+/** true if at least one chat got the message. The token is part of the URL, so errors are never logged or returned. */
+async function sendTelegram(token: string, chats: string[], text: string): Promise<boolean> {
+  const results = await Promise.all(
+    chats.map(async (chat_id) => {
+      try {
+        const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id, text }),
+          signal: AbortSignal.timeout(2500), // the station waits for our answer
+        })
+        if (!r.ok) console.warn(`[alert] Telegram answered ${r.status}`)
+        return r.ok
+      } catch {
+        console.warn('[alert] Telegram could not be reached')
+        return false
+      }
+    }),
+  )
+  return results.some(Boolean)
+}
+
+/** Sends the message unless the lock says it was sent recently. A failed send frees the lock, so it is tried again. */
+async function alertOnce(lock: string, seconds: number, token: string, chats: string[], text: string): Promise<AlertResult> {
+  const [set] = await redis([['SET', lock, '1', 'EX', seconds, 'NX']])
+  if (set?.result !== 'OK') return 'already-sent'
+  if (await sendTelegram(token, chats, text)) return 'sent'
+  await redis([['DEL', lock]])
+  return 'failed'
+}
+
+/** `dryCheck` is true once a minute only, to save Redis commands. Never throws: a reading is saved even if alerts fail. */
+async function sendAlerts(moisture: number, dryCheck: boolean, newMotion: boolean) {
+  const token = process.env.TELEGRAM_BOT_TOKEN
+  const chats = (process.env.TELEGRAM_CHAT_ID ?? '').split(',').map((c) => c.trim()).filter(Boolean)
+  if (!token || !chats.length) return 'off'
+
+  const texts = alertLangs(process.env.ALERT_LANG).map((l) => TEXT[l])
+  const dryText = texts.map((x) => x.dry(moisture)).join('\n\n')
+  const motionText = texts.map((x) => x.motion).join('\n\n')
+  const out: { dry?: AlertResult; motion?: AlertResult } = {}
+  try {
+    if (dryCheck && moisture < DRY_BELOW) out.dry = await alertOnce('alert:dry', DRY_REPEAT_SEC, token, chats, dryText)
+    else if (dryCheck && moisture >= WET_AGAIN) await redis([['DEL', 'alert:dry']])
+    if (newMotion) out.motion = await alertOnce('alert:motion', MOTION_REPEAT_SEC, token, chats, motionText)
+  } catch {
+    console.warn('[alert] could not check the alert lock in Redis')
+  }
+  return out
+}
 
 export default async function handler(req: Req, res: Res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST' })
@@ -100,7 +189,10 @@ export default async function handler(req: Req, res: Res) {
     }
     if (more.length) await redis(more)
 
-    return res.status(200).json({ ok: true, saved: { history: histDue, motion: motionDue } })
+    // the PIR gives false signals while it warms up, so movement counts only when it is ready
+    const alerts = await sendAlerts(moisture, histDue, motionDue && pirReady)
+
+    return res.status(200).json({ ok: true, saved: { history: histDue, motion: motionDue }, alerts })
   } catch (err) {
     return res.status(502).json({ error: err instanceof Error ? err.message : 'Storage failure' })
   }
