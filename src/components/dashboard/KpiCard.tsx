@@ -23,13 +23,17 @@ export function KpiCard({ kpi, trend, demo }: { kpi: Kpi; trend?: number[]; demo
         <span className="flex min-w-0 items-center gap-2 text-xs font-medium text-ink/60">
           <Icon className="size-4 shrink-0 text-ink/60" />
           <span className="truncate">{t(`dash.metrics.${kpi.id}`)}</span>
-          {demo && <span className="shrink-0 rounded-full bg-ink/5 px-1.5 py-0.5 text-2xs font-medium text-ink/50">{t('dash.common.demo')}</span>}
         </span>
         {kpi.status !== 'ok' && <StatusBadge status={kpi.status} className="shrink-0" />}
       </div>
       <p className="mt-3 text-2xl font-semibold leading-none tracking-tight tabular-nums">
         {kpi.value.toFixed(decimals)}
         {kpi.unit && <span className="ml-1 text-sm font-medium text-ink/60">{kpi.unit}</span>}
+        {demo && (
+          <span className="ml-2 inline-block rounded-full bg-ink/5 px-1.5 py-1 align-middle text-2xs font-medium leading-none text-ink/50">
+            {t('dash.common.demo')}
+          </span>
+        )}
       </p>
       <div className="mt-3 flex items-end justify-between gap-2">
         <span
