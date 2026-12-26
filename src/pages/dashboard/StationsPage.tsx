@@ -2,6 +2,7 @@ import { CheckCircle2, Loader2, Network, Power, RotateCcw, Signal } from 'lucide
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { DemoNote } from '@/components/dashboard/DemoNote'
 import { AsyncView, EmptyState, PageHeader, StatusBadge } from '@/components/dashboard/states'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -74,6 +75,7 @@ export default function StationsPage() {
           ) : null
         }
       />
+      <DemoNote textKey="dash.demo.stations" />
       <AsyncView
         query={query}
         skeleton={

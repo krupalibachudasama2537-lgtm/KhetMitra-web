@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { TimeSeriesChart } from '@/components/dashboard/charts'
 import { Gauge } from '@/components/dashboard/Gauge'
 import { METRIC_ICON } from '@/components/dashboard/metric-icons'
+import { DemoNote } from '@/components/dashboard/DemoNote'
 import { AsyncView, EmptyState, PageHeader, StatusBadge } from '@/components/dashboard/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -85,6 +86,7 @@ export default function SoilPage() {
   return (
     <>
       <PageHeader title={t('dash.soil.title')} subtitle={t('dash.soil.subtitle')} />
+      <DemoNote textKey="dash.demo.soil" />
       <AsyncView query={query} skeleton={<SoilSkeleton />}>
         {(data) => <SoilContent data={data} onNpkSaved={(npk) => query.mutate((d) => ({ ...d, npk }))} />}
       </AsyncView>

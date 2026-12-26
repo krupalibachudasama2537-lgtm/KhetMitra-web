@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { PumpSwitch } from '@/components/dashboard/PumpSwitch'
+import { DemoNote } from '@/components/dashboard/DemoNote'
 import { AsyncView, EmptyState, PageHeader, PageSkeleton, StatusDot } from '@/components/dashboard/states'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -57,6 +58,7 @@ export default function IrrigationPage() {
   return (
     <>
       <PageHeader title={t('dash.irr.title')} subtitle={t('dash.irr.subtitle')} />
+      <DemoNote textKey="dash.demo.irrigation" />
       <AsyncView query={query} skeleton={<PageSkeleton kpis={4} />}>
         {(data) => <IrrigationContent data={data} onPump={(pump) => query.mutate((d) => ({ ...d, pump }))} />}
       </AsyncView>

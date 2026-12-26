@@ -4,6 +4,7 @@ import { TimeSeriesChart } from '@/components/dashboard/charts'
 import { AnalysisError, AnalyzingCard, ConfidenceBar, PhotoPreview } from '@/components/dashboard/diagnosis'
 import { ListenButton } from '@/components/dashboard/ListenButton'
 import { PhotoUpload } from '@/components/dashboard/PhotoUpload'
+import { DemoNote } from '@/components/dashboard/DemoNote'
 import { AsyncView, EmptyState, PageHeader, StatusBadge, StatusDot } from '@/components/dashboard/states'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -34,6 +35,7 @@ export default function PestWatchPage() {
   return (
     <>
       <PageHeader title={t('dash.pest.title')} subtitle={t('dash.pest.subtitle')} />
+      <DemoNote textKey="dash.demo.pest" />
 
       <div className="grid gap-4 lg:grid-cols-2">
         {diag.preview ? (

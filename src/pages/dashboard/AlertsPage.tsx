@@ -3,6 +3,7 @@ import type { TFunction } from 'i18next'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { DemoNote } from '@/components/dashboard/DemoNote'
 import { AsyncView, EmptyState, PageHeader } from '@/components/dashboard/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -62,6 +63,7 @@ export default function AlertsPage() {
   return (
     <>
       <PageHeader title={t('dash.alerts.title')} subtitle={t('dash.alerts.subtitle')} />
+      <DemoNote textKey="dash.demo.alerts" />
       <AsyncView query={query}>
         {(data) => (
           <AlertsContent

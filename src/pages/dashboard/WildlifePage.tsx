@@ -2,6 +2,7 @@ import { Camera, Image as ImageIcon, Loader2, type LucideIcon, MapPin, MessageSq
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { DemoNote } from '@/components/dashboard/DemoNote'
 import { AsyncView, EmptyState, PageHeader, StatusBadge } from '@/components/dashboard/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -90,6 +91,7 @@ export default function WildlifePage() {
           </>
         }
       />
+      <DemoNote textKey="dash.demo.wildlife" />
       <AsyncView query={query} skeleton={<WildlifeSkeleton />}>
         {(events) => <WildlifeContent events={events} />}
       </AsyncView>

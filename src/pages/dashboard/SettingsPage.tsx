@@ -17,6 +17,15 @@ import { getMockMode, setMockMode } from '@/lib/api'
 import { getVoiceLang, setVoiceLang as saveVoiceLang, voiceStatus, type VoiceStatus } from '@/lib/voice'
 import { cn } from '@/lib/utils'
 
+/** Data sources and licences shown on the Settings page (names and licences stay in English) */
+const CREDITS = [
+  { key: 'data', text: 'FC45DHLPD leaf dataset: Jain A. K. et al., MNIT Jaipur. Mendeley Data, DOI 10.17632/ph9g2cfxwm.1. Licence CC BY 4.0.' },
+  { key: 'weather', text: 'Weather data by Open-Meteo.com (CC BY 4.0).' },
+  { key: 'mandi', text: 'Agmarknet mandi prices, Government of India, via the Open Government Data platform (data.gov.in).' },
+  { key: 'fert', text: 'ICAR-DGR (Junagadh) and JAU Package of Practices, Soil Health Card scheme.' },
+  { key: 'model', text: 'MobileNetV2 (Sandler et al.), run on the device with TensorFlow.js.' },
+] as const
+
 const MODES: MockMode[] = ['normal', 'slow', 'empty', 'error']
 const VOICE_LANGS: LanguageCode[] = ['gu', 'hi', 'en']
 const NATIVE: Record<LanguageCode, string> = { gu: 'ગુજરાતી', hi: 'हिन्दी', en: 'English' }
@@ -206,6 +215,25 @@ export default function SettingsPage() {
           </Card>
         </div>
       </div>
+
+      <Card className="mt-4">
+        <CardHeader>
+          <div>
+            <CardTitle>{t('dash.settings.credits')}</CardTitle>
+            <CardDescription>{t('dash.settings.creditsDesc')}</CardDescription>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[10rem_1fr]">
+            {CREDITS.map((c) => (
+              <div key={c.key} className="contents">
+                <dt className="font-medium text-ink/70">{t(`dash.settings.credit.${c.key}`)}</dt>
+                <dd className="text-ink/80">{c.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </CardContent>
+      </Card>
     </>
   )
 }

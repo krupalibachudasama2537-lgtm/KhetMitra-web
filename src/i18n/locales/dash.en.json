@@ -91,6 +91,14 @@
     },
     "close": "Close"
   },
+  "demo": {
+    "stations": "Demo: this network map is simulated. The prototype station connects over WiFi; the self-healing Zigbee mesh is the planned design.",
+    "alerts": "Demo: this message log is simulated. No real SMS or call is sent yet.",
+    "pest": "Demo: pest identification here is a placeholder. For a real, on-device diagnosis use the Crop Doctor page.",
+    "wildlife": "Demo: animal photos and names are simulated. The prototype PIR sensor only detects movement; camera recognition and the siren are planned.",
+    "irrigation": "Demo: the pump is simulated. The relay and pump hardware will be connected in the next phase.",
+    "soil": "pH and salinity are simulated (no probes connected yet). Soil moisture, air temperature and humidity are real while the station is online."
+  },
   "metrics": {
     "moisture": "Soil moisture",
     "temperature": "Air temp",
@@ -551,6 +559,15 @@
       "error": "Error"
     },
     "demoSaved": "Demo data mode: {{mode}}",
+    "credits": "Credits and data sources",
+    "creditsDesc": "This project uses open data and open models. Thank you.",
+    "credit": {
+      "data": "Crop Doctor data",
+      "weather": "Weather",
+      "mandi": "Mandi prices",
+      "fert": "Fertilizer guidance",
+      "model": "AI model"
+    },
     "saved": "Settings saved"
   },
   "voice": {
