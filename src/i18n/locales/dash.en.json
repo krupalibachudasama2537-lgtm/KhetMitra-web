@@ -587,5 +587,9 @@
     "fallbackBody": "No {{lang}} voice is installed on this device. The station speaker and alert calls use recorded audio. You can install a voice in your phone settings (Text-to-speech).",
     "fallbackText": "Message",
     "close": "OK"
+  },
+  "offline": {
+    "banner": "No internet. Weather and prices may be old or sample data. Station readings are not live. Crop Doctor works on this device.",
+    "ready": "Saved for offline use"
   }
 }

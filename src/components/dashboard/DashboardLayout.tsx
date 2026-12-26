@@ -4,6 +4,7 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { Toaster } from '@/components/ui/sonner'
 import { DashboardProvider } from './DashboardProvider'
 import { MobileTabBar } from './MobileTabBar'
+import { OfflineBanner } from './OfflineBanner'
 import { Sidebar } from './Sidebar'
 import { SpeechProvider } from './SpeechProvider'
 import { PageSkeleton } from './states'
@@ -25,6 +26,7 @@ export function DashboardLayout() {
           <Sidebar />
           <div className="lg:pl-64">
             <Topbar />
+            <OfflineBanner />
             {/* key on path so each page mounts fresh (and scroll resets) */}
             <main
               id="main"
