@@ -312,7 +312,7 @@
     "offline": "Works offline",
     "failed": "Analysis failed",
     "emptyResult": "Your diagnosis will appear here.",
-    "supported": "The model knows these 15 crops: groundnut, cotton, wheat, maize, rice, sugarcane, tomato, potato, chilli, grape, citrus, papaya, cashew, cassava and soybean. For other crops (such as cumin) the answer may be wrong.",
+    "supported": "The model knows these 3 crops: groundnut, cotton and wheat. For other crops the answer will be wrong.",
     "unsureTitle": "Not sure about this photo",
     "unsureBody": "The model could not recognise the leaf clearly. Take a close, well-lit photo of a single leaf from one of the supported crops and try again.",
     "cropLabel": "Which crop is this leaf from?",

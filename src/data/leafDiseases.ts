@@ -390,6 +390,42 @@ export const LEAF_DISEASES: LeafDisease[] = [
   },
   {
     prefix: 'groundnut',
+    keyword: 'earlyleafspot',
+    crop: 'Groundnut',
+    id: 'groundnut-early-leaf-spot',
+    disease: { en: 'Early leaf spot (Tikka)', hi: 'अगेती पत्ती धब्बा (टिक्का रोग)', gu: 'વહેલા પાનના ટપકાં (ટિક્કા રોગ)' },
+    severity: 'warn',
+    steps: [
+      {
+        en: 'Brown spots, often with a yellow ring, can mean early leaf spot. Spray a recommended fungicide (for example mancozeb or chlorothalonil) at the first spots and repeat as the label says.',
+        hi: 'भूरे धब्बे, अक्सर पीले घेरे के साथ, अगेती पत्ती धब्बा हो सकते हैं। पहले धब्बे दिखते ही अनुशंसित फफूंदनाशक (जैसे मैनकोज़ेब या क्लोरोथैलोनिल) छिड़कें और लेबल के अनुसार दोहराएँ।',
+        gu: 'ભૂરા ટપકાં, ઘણી વાર પીળા કુંડાળા સાથે, વહેલા પાનના ટપકાં હોઈ શકે. પહેલાં ટપકાં દેખાય કે તરત ભલામણ કરેલી ફૂગનાશક દવા (જેમ કે મેન્કોઝેબ કે ક્લોરોથેલોનિલ) છાંટો અને લેબલ મુજબ ફરી છાંટો.',
+      },
+      NO_OVERHEAD,
+      ROTATE,
+      FOLLOW_LABEL,
+    ],
+  },
+  {
+    prefix: 'groundnut',
+    keyword: 'rust',
+    crop: 'Groundnut',
+    id: 'groundnut-rust',
+    disease: { en: 'Rust', hi: 'रतुआ (गेरुआ रोग)', gu: 'ગેરુ' },
+    severity: 'warn',
+    steps: [
+      {
+        en: 'Small orange-brown powdery pustules, mostly under the leaves, can mean rust. Spray a fungicide recommended for groundnut rust (for example mancozeb or chlorothalonil) at the first signs.',
+        hi: 'छोटे नारंगी-भूरे पाउडर वाले दाने, ज़्यादातर पत्ती के नीचे, रतुआ हो सकते हैं। शुरुआत में ही मूँगफली के रतुआ के लिए अनुशंसित फफूंदनाशक (जैसे मैनकोज़ेब या क्लोरोथैलोनिल) छिड़कें।',
+        gu: 'નાના નારંગી-ભૂરા પાઉડરવાળા દાણા, મોટે ભાગે પાનની નીચે, ગેરુ હોઈ શકે. શરૂઆતમાં જ મગફળીના ગેરુ માટે ભલામણ કરેલી ફૂગનાશક દવા (જેમ કે મેન્કોઝેબ કે ક્લોરોથેલોનિલ) છાંટો.',
+      },
+      NO_OVERHEAD,
+      ROTATE,
+      FOLLOW_LABEL,
+    ],
+  },
+  {
+    prefix: 'groundnut',
     keyword: 'nutrition',
     crop: 'Groundnut',
     id: 'groundnut-nutrient-deficiency',
@@ -528,11 +564,8 @@ export const LEAF_DISEASES: LeafDisease[] = [
   { prefix: 'pepper', keyword: 'healthy', crop: 'Capsicum', id: 'capsicum-healthy', disease: HEALTHY_NAME, severity: 'ok', steps: HEALTHY_STEPS },
 ]
 
-/** The 15 crops the model knows (the part before "___" in its class names). Cumin is not one of them. */
-export const SUPPORTED_CROPS = [
-  'Groundnut', 'Cotton', 'Wheat', 'Maize', 'Rice', 'Sugarcane', 'Tomato', 'Potato',
-  'Chilli', 'Grape', 'Citrus', 'Papaya', 'Cashew', 'Cassava', 'Soybean',
-]
+/** The crops the model knows (the part before "___" in its class names). */
+export const SUPPORTED_CROPS = ['Groundnut', 'Cotton', 'Wheat']
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
 

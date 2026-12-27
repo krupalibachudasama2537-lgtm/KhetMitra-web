@@ -12,6 +12,7 @@ const BASE = '/models/crop-doctor'
 const MODEL_URL = `${BASE}/model.json`
 const LABELS_URL = `${BASE}/labels.json`
 const SIZE = 224
+const PRE_SIZE = 320 // training photos were first shrunk to this size
 
 interface Loaded {
   tf: typeof TF
@@ -125,7 +126,10 @@ export function restrictToCrop(probs: number[], labels: string[], crop: string) 
   return { mass, probs: probs.map((p, i) => (keep.has(i) && mass > 0 ? p / mass : 0)) }
 }
 
-/** Scale the photo to fit 224×224 and pad with black, exactly like the training data. */
+/**
+ * Step 1 of the training preprocessing: shrink a big photo (smoothly) so that its longer side is at most 320 px.
+ * Step 2 (scale to 224 and pad with black) is done by `toInput`.
+ */
 async function toCanvas(file: File): Promise<HTMLCanvasElement> {
   let bitmap: ImageBitmap
   try {
@@ -133,31 +137,40 @@ async function toCanvas(file: File): Promise<HTMLCanvasElement> {
   } catch {
     throw new Error('This photo format cannot be read. Please use a JPG or PNG photo.')
   }
+  const scale = Math.min(1, PRE_SIZE / Math.max(bitmap.width, bitmap.height))
   const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = SIZE
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale))
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale))
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Canvas is not available')
-  const { dx, dy, dw, dh } = letterboxRect(bitmap.width, bitmap.height, SIZE)
-  ctx.fillStyle = '#000'
-  ctx.fillRect(0, 0, SIZE, SIZE)
   ctx.imageSmoothingEnabled = true
   ctx.imageSmoothingQuality = 'high'
-  ctx.drawImage(bitmap, dx, dy, dw, dh)
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
   bitmap.close()
   return canvas
 }
 
-/** `crop`: the crop the farmer chose (label prefix, e.g. "Groundnut"). Without it all 45 classes compete. */
+/**
+ * The model input, made the same way as in training: plain bilinear resize (no anti-aliasing) and black padding,
+ * like tf.image.resize_with_pad. Do not resize with the browser canvas here: its smoothing changes the answers.
+ */
+function toInput(tf: typeof TF, canvas: HTMLCanvasElement): TF.Tensor {
+  const { dx, dy, dw, dh } = letterboxRect(canvas.width, canvas.height, SIZE)
+  const photo = tf.cast(tf.browser.fromPixels(canvas), 'float32') as TF.Tensor3D // raw 0..255, the model rescales itself
+  const small = tf.image.resizeBilinear(photo, [dh, dw], false, true)
+  return small.pad([[dy, SIZE - dh - dy], [dx, SIZE - dw - dx], [0, 0]]).expandDims(0)
+}
+
+/** `crop`: the crop the farmer chose (label prefix, e.g. "Groundnut"). Without it all classes compete. */
 export async function classifyLeaf(file: File, crop?: string): Promise<LeafPrediction> {
   const [{ tf, model, labels }, canvas] = await Promise.all([load(), toCanvas(file)])
 
-  const pixels = canvas.getContext('2d')?.getImageData(0, 0, SIZE, SIZE).data
+  const pixels = canvas.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height).data
   const plant = pixels ? plantFraction(pixels) : 1
   if (plant < MIN_PLANT_FRACTION) throw new NotALeafError(plant)
 
   const out = tf.tidy(() => {
-    const x = tf.cast(tf.browser.fromPixels(canvas), 'float32').expandDims(0) // raw 0..255, the model rescales itself
-    return model.predict(x) as TF.Tensor
+    return model.predict(toInput(tf, canvas)) as TF.Tensor
   })
   const probs = Array.from((await out.data()) as Float32Array)
   tf.dispose(out)
