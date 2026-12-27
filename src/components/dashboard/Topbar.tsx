@@ -1,14 +1,11 @@
 import {
-  BatteryCharging,
   BatteryLow,
-  BatteryMedium,
   Bell,
   Bug,
   ChevronDown,
   CloudRain,
   Droplets,
   Loader2,
-  RefreshCw,
   Siren,
   Square,
   Volume2,
@@ -25,6 +22,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import type { LanguageCode } from '@/data/types'
 import { useApi } from '@/hooks/useApi'
 import { useDashboard } from '@/hooks/useDashboard'
+import { useDemoTools } from '@/hooks/useDemoTools'
 import { useFormatters } from '@/hooks/useFormatters'
 import { useSpeech } from '@/hooks/useSpeech'
 import { useGlossary } from '@/hooks/useGlossary'
@@ -37,24 +35,28 @@ import { ListenButton } from './ListenButton'
 import { useLiveStation } from '@/hooks/useLiveStation'
 import { StatusDot } from './states'
 
-function SimulationBadge({ className }: { className?: string }) {
+function StatusPill({ className }: { className?: string }) {
   const { t } = useTranslation()
   const live = useLiveStation()
+  const label = live ? t('dash.top.liveMode') : t('dash.top.simMode')
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border border-brand/25 bg-brand-soft/70 px-2.5 py-1 text-2xs font-semibold text-brand',
+        'inline-flex h-10 w-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border text-xs font-semibold sm:w-auto sm:px-3.5',
+        live ? 'border-ok/25 bg-ok-soft text-ok' : 'border-warn/25 bg-warn-soft text-warn',
         className,
       )}
       title={live ? t('dash.top.liveHint') : 'Live 5s station simulator active'}
+      aria-label={label}
+      role="status"
     >
-      <span className="size-1.5 animate-pulse rounded-full bg-brand" />
-      {live ? t('dash.top.liveMode') : t('dash.top.simMode')}
+      <span aria-hidden className={cn('size-2 shrink-0 animate-pulse rounded-full', live ? 'bg-ok' : 'bg-warn')} />
+      <span className="hidden sm:inline">{label}</span>
     </span>
   )
 }
 
-function SimulateEventDropdown() {
+function SimulateEventDropdown({ compact = false, className }: { compact?: boolean; className?: string }) {
   const { t } = useTranslation()
   const { farmId } = useDashboard()
   const [open, setOpen] = useState(false)
@@ -170,11 +172,17 @@ function SimulateEventDropdown() {
           variant="outline"
           size="sm"
           shape="pill"
-          className="h-8 gap-1.5 border-brand/30 bg-brand-soft/40 px-3 text-xs font-semibold text-brand hover:bg-brand-soft hover:text-brand-dark"
+          aria-label={t('dash.top.simulateEvent')}
+          title={t('dash.top.simulateEvent')}
+          className={cn(
+            'h-10 shrink-0 gap-1.5 whitespace-nowrap border-brand/30 bg-brand-soft/40 text-xs font-semibold text-brand hover:bg-brand-soft hover:text-brand-dark',
+            compact ? 'px-3.5' : 'w-10 px-0 xl:w-auto xl:px-3.5',
+            className,
+          )}
         >
-          <Zap className="size-3.5 fill-current" />
-          <span className="hidden sm:inline">{t('dash.top.simulateEvent')}</span>
-          <ChevronDown className="size-3 opacity-60" />
+          <Zap className="size-3.5 shrink-0 fill-current" />
+          <span className={compact ? 'inline' : 'hidden xl:inline'}>{t('dash.top.simulateEvent')}</span>
+          <ChevronDown className={cn('size-3 shrink-0 opacity-60', compact ? 'inline' : 'hidden xl:inline')} />
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-64 p-1.5">
@@ -207,33 +215,16 @@ function SimulateEventDropdown() {
   )
 }
 
-function BatteryChip() {
-  const { t } = useTranslation()
-  const { station } = useDashboard()
-  if (!station) return <span className="h-8 w-40 animate-pulse rounded-full bg-ink/5" aria-hidden />
-  const low = station.batteryPct < 30
-  const Icon = station.solarCharging ? BatteryCharging : low ? BatteryLow : BatteryMedium
-  return (
-    <span className="inline-flex h-8 items-center gap-2 rounded-full border border-surface-line bg-white px-3 text-xs font-medium text-ink/70">
-      <Icon aria-hidden className={cn('size-4', low ? 'text-crit' : 'text-ok')} />
-      <span className="sr-only">{station.solarCharging ? t('dash.top.charging') : low ? t('dash.top.lowBattery') : ''} </span>
-      <span className="font-semibold tabular-nums text-ink">{station.batteryPct}%</span>
-      <span className="hidden h-3 w-px bg-surface-line sm:block" aria-hidden />
-      <span className="hidden items-center gap-1 sm:inline-flex">
-        <RefreshCw aria-hidden className="size-3 text-ink/60" />
-        {t('dash.top.lastSync', { min: station.lastSyncMinutes })}
-      </span>
-    </span>
-  )
-}
-
 function FarmSelect() {
   const { t } = useTranslation()
   const { g } = useGlossary()
   const { farms, farmId, setFarmId } = useDashboard()
   return (
     <Select value={farmId} onValueChange={setFarmId}>
-      <SelectTrigger aria-label={t('dash.top.farm')} className="h-9 w-[min(56vw,230px)] rounded-full bg-white text-body-sm font-semibold">
+      <SelectTrigger
+        aria-label={t('dash.top.farm')}
+        className="h-10 min-w-0 max-w-[240px] flex-1 whitespace-nowrap rounded-full border-surface-line bg-white px-3.5 text-body-sm font-semibold sm:w-[220px] sm:flex-none md:w-[230px]"
+      >
         <SelectValue placeholder="…" />
       </SelectTrigger>
       <SelectContent>
@@ -267,7 +258,7 @@ function Notifications() {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="icon" shape="pill" className="relative size-9 border-surface-line bg-white">
+        <Button variant="outline" size="icon" shape="pill" className="relative size-10 shrink-0 border-surface-line bg-white">
           <Bell aria-hidden />
           {/* accessible name lives in sr-only text so it includes the visible count */}
           <span className="sr-only">{t('dash.top.notificationsCount', { count: unread })}</span>
@@ -352,7 +343,10 @@ function PlayVoice() {
       size="sm"
       shape="pill"
       onClick={onClick}
-      className={cn('h-9', !speaking && 'border-surface-line bg-white')}
+      className={cn(
+        'h-10 w-10 shrink-0 whitespace-nowrap px-0 xl:w-auto xl:px-3.5',
+        !speaking && 'border-surface-line bg-white',
+      )}
       aria-pressed={speaking}
     >
       {busy ? <Loader2 className="animate-spin" /> : speaking ? <Square /> : <Volume2 />}
@@ -365,24 +359,22 @@ function PlayVoice() {
 export function Topbar() {
   const { t } = useTranslation()
   const { farmer } = useDashboard()
+  const { enabled: demoTools } = useDemoTools()
 
   return (
     <header className="sticky top-0 z-20 border-b border-surface-line bg-surface/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-2 px-4 sm:px-6 lg:px-8">
         <FarmSelect />
-        <div className="hidden md:flex items-center gap-2">
-          <BatteryChip />
-          <SimulationBadge />
-        </div>
+        <StatusPill />
 
-        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
-          <SimulateEventDropdown />
-          <LanguageSwitcher className="hidden border-surface-line bg-white sm:inline-flex" />
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          {demoTools && <SimulateEventDropdown className="hidden sm:inline-flex" />}
+          <LanguageSwitcher className="hidden h-10 shrink-0 items-stretch border-surface-line bg-white p-0.5 sm:inline-flex [&>button]:h-full [&>button]:whitespace-nowrap" />
           <PlayVoice />
           <Notifications />
           <Link
             to="/dashboard/settings"
-            className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-white ring-2 ring-white"
+            className="grid size-10 shrink-0 place-items-center whitespace-nowrap rounded-full bg-brand text-xs font-bold text-white ring-2 ring-white"
             title={farmer?.name}
           >
             <span aria-hidden>{farmer?.initials ?? '··'}</span>
@@ -393,13 +385,10 @@ export function Topbar() {
         </div>
       </div>
 
-      {/* compact row for small screens: battery + simulation mode + language */}
-      <div className="flex items-center justify-between gap-2 px-4 pb-2.5 sm:px-6 md:hidden">
-        <div className="flex items-center gap-2">
-          <BatteryChip />
-          <SimulationBadge />
-        </div>
-        <LanguageSwitcher className="border-surface-line bg-white sm:hidden" />
+      {/* compact row below 640px: language switcher (and demo dropdown when enabled) */}
+      <div className="flex items-center justify-between gap-2 px-4 pb-2.5 sm:hidden">
+        <LanguageSwitcher className="h-10 shrink-0 items-stretch border-surface-line bg-white p-0.5 [&>button]:h-full [&>button]:whitespace-nowrap" />
+        {demoTools && <SimulateEventDropdown compact />}
       </div>
     </header>
   )

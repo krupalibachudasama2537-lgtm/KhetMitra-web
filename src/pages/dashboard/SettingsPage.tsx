@@ -9,8 +9,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Switch } from '@/components/ui/switch'
 import type { LanguageCode, MockMode } from '@/data/types'
 import { useDashboard } from '@/hooks/useDashboard'
+import { useDemoTools } from '@/hooks/useDemoTools'
 import { useGlossary } from '@/hooks/useGlossary'
 import { useSpeech } from '@/hooks/useSpeech'
 import { getMockMode, setMockMode } from '@/lib/api'
@@ -33,6 +35,7 @@ const NATIVE: Record<LanguageCode, string> = { gu: 'ગુજરાતી', hi: 
 export default function SettingsPage() {
   const { t, i18n } = useTranslation()
   const { farmer } = useDashboard()
+  const { settingEnabled: demoTools, setEnabled: setDemoTools } = useDemoTools()
   const { g } = useGlossary()
   const { playLocalized } = useSpeech()
   const [voices, setVoices] = useState<Partial<Record<LanguageCode, VoiceStatus>>>({})
@@ -210,6 +213,22 @@ export default function SettingsPage() {
                     {t(`dash.settings.mode.${m}`)}
                   </Button>
                 ))}
+              </div>
+              <div className="mt-4 flex items-center justify-between gap-4 border-t border-surface-line pt-4">
+                <div className="min-w-0">
+                  <Label htmlFor="demo-tools-switch" className="text-sm font-semibold">
+                    {t('dash.settings.demoTools')}
+                  </Label>
+                  <p id="demo-tools-desc" className="mt-0.5 text-xs text-ink/60">
+                    {t('dash.settings.demoToolsDesc')}
+                  </p>
+                </div>
+                <Switch
+                  id="demo-tools-switch"
+                  aria-describedby="demo-tools-desc"
+                  checked={demoTools}
+                  onCheckedChange={setDemoTools}
+                />
               </div>
             </CardContent>
           </Card>
