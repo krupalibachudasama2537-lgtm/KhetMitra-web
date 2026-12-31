@@ -138,7 +138,7 @@ export default function SettingsPage() {
                     aria-pressed={voiceLang === l}
                     onClick={() => chooseVoice(l)}
                     className={cn(
-                      'rounded-xl border px-3 py-2.5 text-sm font-semibold transition-colors',
+                      'min-h-11 rounded-xl border px-3 py-2.5 text-sm font-semibold transition-colors',
                       voiceLang === l ? 'border-brand bg-brand-soft text-brand' : 'border-surface-control hover:bg-surface-muted',
                     )}
                   >
@@ -153,16 +153,16 @@ export default function SettingsPage() {
                 {VOICE_LANGS.map((l) => {
                   const st = voices[l]
                   return (
-                    <li key={l} className="flex items-center gap-3 px-3 py-2.5 text-sm">
+                    <li key={l} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-3 text-sm sm:flex-nowrap">
                       {st === 'available' ? (
                         <CheckCircle2 aria-hidden className="size-4 shrink-0 text-ok" />
                       ) : (
-                        <XCircle aria-hidden className={cn('size-4 shrink-0', st ? 'text-warn' : 'text-ink/30')} />
+                        <XCircle aria-hidden className={cn('size-4 shrink-0', st ? 'text-warn' : 'text-ink/40')} />
                       )}
-                      <span className="w-20 shrink-0 font-semibold" lang={l}>
+                      <span className="shrink-0 font-semibold sm:w-20" lang={l}>
                         {NATIVE[l]}
                       </span>
-                      <span className="min-w-0 flex-1 text-xs text-ink/65">
+                      <span className="order-last basis-full pl-7 text-xs leading-relaxed text-ink/65 sm:order-none sm:min-w-0 sm:flex-1 sm:basis-auto sm:pl-0">
                         {!st
                           ? t('dash.voice.checking')
                           : st === 'available'
@@ -176,7 +176,7 @@ export default function SettingsPage() {
                         size="sm"
                         variant="outline"
                         shape="rounded"
-                        className="h-8 border-surface-line"
+                        className="ml-auto h-10 shrink-0 border-surface-line sm:ml-0 sm:h-9"
                         onClick={() => void playLocalized(l, (ft) => ft('dash.voice.allGood'))}
                       >
                         <Volume2 />
@@ -208,7 +208,7 @@ export default function SettingsPage() {
                     variant="outline"
                     shape="rounded"
                     onClick={() => chooseMode(m)}
-                    className={cn(mode === m && 'border-brand bg-brand-soft text-brand hover:bg-brand-soft')}
+                    className={cn('min-h-11 sm:min-h-10', mode === m && 'border-brand bg-brand-soft text-brand hover:bg-brand-soft')}
                   >
                     {t(`dash.settings.mode.${m}`)}
                   </Button>

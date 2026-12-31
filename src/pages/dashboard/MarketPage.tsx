@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowUpRight, CalendarCheck, Store, Wheat } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, CalendarCheck, Store, TrendingUp, Wheat } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TimeSeriesChart } from '@/components/dashboard/charts'
@@ -87,9 +87,9 @@ function MarketContent({ data }: { data: MarketData }) {
         )}
 
         {/* best time to sell */}
-        <Card className="flex flex-col overflow-hidden border-brand bg-brand text-white md:col-span-2 xl:col-span-1">
-          <div className="flex-1 p-5 sm:p-6">
-            <p className="flex items-center gap-2 text-caption font-semibold uppercase tracking-wider text-white/70">
+        <Card className="flex flex-col justify-center overflow-hidden border-brand bg-brand text-white md:col-span-2 xl:col-span-1">
+          <div className="p-5 sm:p-6">
+            <p className="flex items-center gap-2 text-caption font-semibold uppercase tracking-wider text-white/85">
               <CalendarCheck className="size-4" />
               {t('dash.market.bestTitle')}
             </p>
@@ -100,12 +100,12 @@ function MarketContent({ data }: { data: MarketData }) {
                   ? t('dash.market.bestBodyLast', { crop: term(data.best.crop), mandi: term(data.best.mandi), date: fmt.date(data.asOf ?? data.best.date) })
                   : t('dash.market.bestBody', { crop: term(data.best.crop), mandi: term(data.best.mandi), day: fmt.relativeDay(data.best.date) })}
             </p>
-            <p className="mt-4 text-3xl font-semibold tabular-nums tracking-tight">
+            <p className="mt-4 text-4xl font-semibold leading-none tabular-nums tracking-tight">
               {fmt.inr(data.best.price)}
-              <span className="text-sm font-medium text-white/70"> {t('dash.market.perQ')}</span>
+              <span className="text-sm font-medium text-white/85"> {t('dash.market.perQ')}</span>
             </p>
             {data.best.extraPerQ > 0 && (
-              <p className="mt-2 inline-flex rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold">{t('dash.market.extra', { value: data.best.extraPerQ })}</p>
+              <p className="mt-3 inline-flex rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold">{t('dash.market.extra', { value: data.best.extraPerQ })}</p>
             )}
           </div>
         </Card>
@@ -114,7 +114,7 @@ function MarketContent({ data }: { data: MarketData }) {
       <div className="grid gap-4 lg:grid-cols-5">
         {/* mandi table */}
         <Card className="lg:col-span-3">
-          <CardHeader className="flex-col gap-3 sm:flex-row sm:items-center">
+          <CardHeader className="flex-col items-start gap-3 sm:flex-row sm:items-center">
             <CardTitle className="flex items-center gap-2">
               <Store className="size-4 text-ink/60" />
               {t('dash.market.mandiTitle')}
@@ -135,8 +135,8 @@ function MarketContent({ data }: { data: MarketData }) {
                   <TableRow className="hover:bg-transparent">
                     <TableHead>{t('dash.market.crop')}</TableHead>
                     <TableHead>{t('dash.market.mandi')}</TableHead>
-                    <TableHead className="text-right">{t('dash.market.price')}</TableHead>
-                    <TableHead className="text-right">{t('dash.market.change')}</TableHead>
+                    <TableHead className="whitespace-nowrap text-right">{t('dash.market.price')}</TableHead>
+                    <TableHead className="whitespace-nowrap text-right">{t('dash.market.change')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -149,10 +149,10 @@ function MarketContent({ data }: { data: MarketData }) {
                           <p className="whitespace-nowrap">{term(m.mandi)}</p>
                           <p className="text-caption text-ink/60">{t('dash.market.distance', { km: m.distanceKm })}</p>
                         </TableCell>
-                        <TableCell className="text-right font-semibold tabular-nums">{fmt.inr(m.price)}</TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="whitespace-nowrap text-right font-semibold tabular-nums">{fmt.inr(m.price)}</TableCell>
+                        <TableCell className="whitespace-nowrap text-right">
                           {m.change === null ? (
-                            <span aria-label={t('dash.market.changeNone')} className="text-xs text-ink/40">
+                            <span aria-label={t('dash.market.changeNone')} className="text-xs text-ink/60">
                               —
                             </span>
                           ) : (
@@ -190,7 +190,7 @@ function MarketContent({ data }: { data: MarketData }) {
           </CardHeader>
           <CardContent>
             {(data.source === 'live' || data.source === 'last') && data.trend.length < 2 ? (
-              <EmptyState body={t('dash.market.trendPending')} />
+              <EmptyState icon={TrendingUp} body={t('dash.market.trendPending')} className="min-h-[220px]" />
             ) : data.trend.length ? (
               <TimeSeriesChart
                 data={data.trend}

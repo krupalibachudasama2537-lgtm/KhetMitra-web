@@ -59,12 +59,12 @@ export function PhotoUpload({ title, onSelect, disabled, className }: PhotoUploa
         <p id={hintId} className="mt-1 text-xs text-ink/60">
           {t('dash.doctor.uploadHint')}
         </p>
-        <div className="mt-4 flex flex-wrap justify-center gap-2">
-          <Button type="button" size="sm" shape="rounded" className="bg-brand hover:bg-brand-dark" onClick={() => cameraRef.current?.click()} disabled={disabled}>
+        <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+          <Button type="button" size="sm" shape="rounded" className="h-11 bg-brand px-4 hover:bg-brand-dark sm:h-10" onClick={() => cameraRef.current?.click()} disabled={disabled}>
             <Camera />
             {t('dash.doctor.camera')}
           </Button>
-          <Button type="button" size="sm" variant="outline" shape="rounded" onClick={() => fileRef.current?.click()} disabled={disabled}>
+          <Button type="button" size="sm" variant="outline" shape="rounded" className="h-11 px-4 sm:h-10" onClick={() => fileRef.current?.click()} disabled={disabled}>
             <Upload />
             {t('dash.doctor.choose')}
           </Button>

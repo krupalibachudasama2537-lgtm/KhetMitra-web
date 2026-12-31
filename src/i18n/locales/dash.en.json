@@ -35,7 +35,7 @@
     "notificationsCount": "Notifications, {{count}} unread",
     "profile": "Profile",
     "speaking": "Speaking…",
-    "simMode": "Simulation mode",
+    "simMode": "Demo data",
     "liveMode": "Live sensors",
     "liveHint": "Soil moisture, air temperature, humidity and movement are live from the station. pH, salinity, battery and the pump are still simulated.",
     "simulateEvent": "Simulate event",
@@ -552,6 +552,8 @@
     "voiceDesc": "Used by the station speaker, alert calls and Play voice.",
     "demo": "Demo data",
     "demoDesc": "Change how the mock API behaves to preview loading, empty and error states.",
+    "demoTools": "Demo tools",
+    "demoToolsDesc": "Show the Simulate event button in the top bar.",
     "mode": {
       "normal": "Normal",
       "slow": "Slow network",

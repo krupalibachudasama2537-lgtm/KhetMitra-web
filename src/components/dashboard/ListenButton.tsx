@@ -49,7 +49,7 @@ export function ListenButton({ build, label, lang, iconOnly, className, variant 
       aria-label={iconOnly ? text : undefined}
       title={iconOnly ? text : undefined}
       className={cn(
-        iconOnly && 'size-8',
+        iconOnly ? 'size-10 sm:size-9' : 'min-h-10 sm:min-h-9',
         (variant === 'solid' || active) && 'bg-brand hover:bg-brand-dark',
         variant === 'outline' && !active && 'border-surface-line bg-white',
         className,

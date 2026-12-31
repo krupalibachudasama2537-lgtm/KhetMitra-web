@@ -26,7 +26,7 @@ export function PhotoPreview({ src, phase, onReset }: { src: string; phase: Diag
         </Badge>
       </div>
       <div className="flex items-center justify-end p-3">
-        <Button variant="outline" size="sm" shape="rounded" onClick={onReset} disabled={phase === 'analyzing'}>
+        <Button variant="outline" size="sm" shape="rounded" className="h-11 sm:h-9" onClick={onReset} disabled={phase === 'analyzing'}>
           <RotateCcw />
           {t('dash.doctor.newScan')}
         </Button>
@@ -72,7 +72,7 @@ export function AnalysisError({ message, onRetry }: { message?: string; onRetry:
           {message}
         </p>
       )}
-      <Button variant="outline" size="sm" shape="rounded" className="mt-4" onClick={onRetry}>
+      <Button variant="outline" size="sm" shape="rounded" className="mt-4 h-11 sm:h-9" onClick={onRetry}>
         <RefreshCw />
         {t('dash.common.retry')}
       </Button>

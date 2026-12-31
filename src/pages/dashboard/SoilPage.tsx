@@ -115,7 +115,7 @@ function SoilContent({ data, onNpkSaved }: { data: SoilData; onNpkSaved: (npk: N
             <p className="text-sm font-semibold text-crit">{t('dash.soil.dryTitle')}</p>
             <p className="text-body-sm text-ink/70">{t('dash.soil.dryBody', { value: data.live.moisture, threshold: data.dryThreshold })}</p>
           </div>
-          <Button asChild size="sm" shape="rounded" className="bg-crit hover:bg-crit/90">
+          <Button asChild size="sm" shape="rounded" className="h-11 bg-crit hover:bg-crit/90 sm:h-9">
             <Link to="/dashboard/irrigation">
               {t('dash.soil.dryAction')}
               <ChevronRight />
@@ -126,7 +126,7 @@ function SoilContent({ data, onNpkSaved }: { data: SoilData; onNpkSaved: (npk: N
 
       {/* live readings */}
       <div>
-        <div className="mb-2 flex items-center justify-between">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <h2 className="text-sm font-semibold">{live ? t('dash.soil.liveTitle') : t('dash.top.simMode')}</h2>
           <span className="inline-flex items-center gap-1.5 text-caption text-ink/60">
             <span className={cn('size-1.5 rounded-full', live ? 'animate-pulse bg-ok' : 'bg-ink/30')} />
@@ -138,7 +138,7 @@ function SoilContent({ data, onNpkSaved }: { data: SoilData; onNpkSaved: (npk: N
             const Icon = METRIC_ICON[id]
             const warn = id === 'moisture' && dry
             return (
-              <Card key={id} className={cn('p-4', warn && 'border-crit/30')}>
+              <Card key={id} className={cn('p-4 last:col-span-2 md:last:col-span-1', warn && 'border-crit/30')}>
                 <p className="flex items-center gap-2 text-xs font-medium text-ink/60">
                   <Icon className="size-4 text-ink/60" />
                   {t(`dash.metrics.${id}`)}
@@ -361,7 +361,7 @@ function NpkForm({ initial, onSaved }: { initial: NpkEntry | null; onSaved: (npk
           </div>
           <div className="flex items-center justify-between gap-3 pt-1">
             <Badge variant="outline">{t('dash.soil.unit')}</Badge>
-            <Button type="submit" shape="rounded" className="bg-brand hover:bg-brand-dark" disabled={saving}>
+            <Button type="submit" shape="rounded" className="h-11 bg-brand hover:bg-brand-dark sm:h-10" disabled={saving}>
               {saving ? <Loader2 className="animate-spin" /> : <Save />}
               {saving ? t('dash.common.saving') : t('dash.soil.saveNpk')}
             </Button>

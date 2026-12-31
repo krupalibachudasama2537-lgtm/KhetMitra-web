@@ -92,7 +92,7 @@ function IrrigationContent({ data, onPump }: { data: IrrigationData; onPump: (p:
         {/* recommendation */}
         <Card className="overflow-hidden lg:col-span-3">
           <div className="bg-brand p-5 text-white sm:p-6">
-            <p className="flex items-center gap-2 text-caption font-semibold uppercase tracking-wider text-white/70">
+            <p className="flex items-center gap-2 text-caption font-semibold uppercase tracking-wider text-white/85">
               <CalendarClock className="size-4" />
               {t('dash.irr.recTitle')}
             </p>
@@ -101,7 +101,7 @@ function IrrigationContent({ data, onPump }: { data: IrrigationData; onPump: (p:
                 ? t('dash.irr.recTextRain', { chance: data.plan.rainChance ?? 80 })
                 : t('dash.irr.recText', { min: data.plan.minutes, time: fmt.time(data.plan.startAt) })}
             </p>
-            <p className="mt-2 text-sm text-white/75">
+            <p className="mt-2 text-sm text-white/90">
               {data.plan.rainExpected
                 ? t('dash.irr.rainSaveWater')
                 : t('dash.irr.litres', { litres: fmt.number(data.plan.litres) })}
@@ -120,7 +120,7 @@ function IrrigationContent({ data, onPump }: { data: IrrigationData; onPump: (p:
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="text-caption text-ink/60">{t(`dash.irr.reasons.${r.id}`)}</p>
-                      <p className="truncate text-sm font-semibold">
+                      <p className="text-sm font-semibold leading-snug">
                         {r.id === 'soil' || r.id === 'stage' ? g(String(r.params.term)) : t(`dash.irr.reasonText.${reasonKey}`, r.params)}
                       </p>
                     </div>
@@ -135,7 +135,7 @@ function IrrigationContent({ data, onPump }: { data: IrrigationData; onPump: (p:
 
         {/* pump */}
         <Card className="lg:col-span-2">
-          <CardHeader>
+          <CardHeader className="flex-wrap gap-2">
             <CardTitle>{t('dash.irr.pumpTitle')}</CardTitle>
             <Badge variant={data.powerAvailable ? 'ok' : 'crit'}>
               <Zap />
@@ -176,23 +176,23 @@ function IrrigationContent({ data, onPump }: { data: IrrigationData; onPump: (p:
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead>{t('dash.irr.startedAt')}</TableHead>
-                  <TableHead className="text-right">{t('dash.irr.duration')}</TableHead>
-                  <TableHead className="text-right">{t('dash.irr.water')}</TableHead>
-                  <TableHead>{t('dash.irr.trigger')}</TableHead>
-                  <TableHead>{t('dash.irr.result')}</TableHead>
+                  <TableHead className="whitespace-nowrap">{t('dash.irr.startedAt')}</TableHead>
+                  <TableHead className="whitespace-nowrap text-right">{t('dash.irr.duration')}</TableHead>
+                  <TableHead className="whitespace-nowrap text-right">{t('dash.irr.water')}</TableHead>
+                  <TableHead className="whitespace-nowrap">{t('dash.irr.trigger')}</TableHead>
+                  <TableHead className="whitespace-nowrap">{t('dash.irr.result')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {data.history.map((run) => (
                   <TableRow key={run.id}>
                     <TableCell className="whitespace-nowrap font-medium">{fmt.dateTime(run.start)}</TableCell>
-                    <TableCell className="text-right tabular-nums">{t('dash.irr.minutes', { min: run.minutes })}</TableCell>
+                    <TableCell className="whitespace-nowrap text-right tabular-nums">{t('dash.irr.minutes', { min: run.minutes })}</TableCell>
                     <TableCell className="whitespace-nowrap text-right tabular-nums">{fmt.number(run.litres)} {t('dash.irr.litreUnit')}</TableCell>
-                    <TableCell>
+                    <TableCell className="whitespace-nowrap">
                       <Badge variant="secondary">{t(`dash.irr.triggers.${run.trigger}`)}</Badge>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="whitespace-nowrap">
                       <Badge variant={RESULT_VARIANT[run.result]}>
                         {t(`dash.irr.results.${run.result}`)}
                       </Badge>

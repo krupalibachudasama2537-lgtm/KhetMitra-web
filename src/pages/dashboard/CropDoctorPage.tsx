@@ -52,14 +52,14 @@ export default function CropDoctorPage() {
           {diag.preview ? (
             <PhotoPreview src={diag.preview} phase={diag.phase} onReset={diag.reset} />
           ) : (
-            <Card className="p-3">
+            <Card className="p-4 sm:p-5">
               <PhotoUpload title={t('dash.doctor.uploadTitle')} onSelect={diag.start} />
             </Card>
           )}
-          <Card className="p-4">
+          <Card className="p-5">
             <Label htmlFor="crop-select">{t('dash.doctor.cropLabel')}</Label>
             <Select value={crop} onValueChange={pickCrop}>
-              <SelectTrigger id="crop-select" className="mt-2">
+              <SelectTrigger id="crop-select" className="mt-2 h-11 sm:h-10">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -114,7 +114,7 @@ export default function CropDoctorPage() {
                     {diag.error.cropMass !== null && ` · crop match ${(diag.error.cropMass * 100).toFixed(1)}%`}
                   </p>
                 )}
-                <Button variant="outline" size="sm" shape="rounded" className="mt-4" onClick={diag.reset}>
+                <Button variant="outline" size="sm" shape="rounded" className="mt-4 h-11 sm:h-9" onClick={diag.reset}>
                   {t('dash.doctor.newScan')}
                 </Button>
               </Card>
@@ -126,7 +126,7 @@ export default function CropDoctorPage() {
               <CardHeader>
                 <div>
                   <p className="text-caption font-semibold uppercase tracking-wider text-ink/60">{t('dash.doctor.resultTitle')}</p>
-                  <CardTitle className="mt-1 text-xl">{loc(diag.result.disease)}</CardTitle>
+                  <CardTitle className="mt-1 text-xl font-semibold leading-snug">{loc(diag.result.disease)}</CardTitle>
                   <p className="mt-1 text-xs text-ink/60">{g(diag.result.crop)}</p>
                 </div>
                 <StatusBadge status={diag.result.severity} />

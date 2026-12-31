@@ -25,7 +25,7 @@ import { KpiCard } from '@/components/dashboard/KpiCard'
 import { PumpSwitch } from '@/components/dashboard/PumpSwitch'
 import { AsyncView, EmptyState, PageHeader, PageSkeleton, StatusBadge, StatusDot } from '@/components/dashboard/states'
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import type { RecommendationKind, Weather, WeatherCondition } from '@/data/types'
 import { useApi } from '@/hooks/useApi'
 import { useDashboard } from '@/hooks/useDashboard'
@@ -133,20 +133,15 @@ export default function OverviewPage() {
               </div>
 
               {/* weather */}
-              <Card className="flex flex-col lg:max-w-xl">
-                <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <CardTitle>{t('dash.overview.weatherTitle')}</CardTitle>
-                      <CardDescription>{farm ? g(farm.village) : ''}</CardDescription>
-                    </div>
-                    <Badge variant="outline" className="gap-1 font-normal text-xs text-ink/65">
-                      <MapPin className="size-3 text-brand" />
-                      {farm ? g(farm.village) : 'Gujarat'}
-                    </Badge>
-                  </div>
+              <Card className="flex flex-col">
+                <CardHeader className="items-center pb-3">
+                  <CardTitle>{t('dash.overview.weatherTitle')}</CardTitle>
+                  <Badge variant="outline" className="gap-1 text-xs font-normal text-ink/70">
+                    <MapPin className="size-3 text-brand" />
+                    {farm ? g(farm.village) : 'Gujarat'}
+                  </Badge>
                 </CardHeader>
-                <CardContent className="flex-1 pb-4">
+                <CardContent className="flex-1 pb-5">
                   <WeatherBlock weather={data.weather} />
                 </CardContent>
               </Card>
@@ -207,9 +202,12 @@ export default function OverviewPage() {
                 <div className="space-y-4">
                   {/* pump */}
                   <Card>
-                    <CardHeader>
+                    <CardHeader className="items-center">
                       <CardTitle>{t('dash.overview.pumpTitle')}</CardTitle>
-                      <Link to="/dashboard/irrigation" className="rounded text-xs font-semibold text-brand hover:underline">
+                      <Link
+                        to="/dashboard/irrigation"
+                        className="-my-1.5 inline-flex min-h-9 items-center rounded-lg px-2 text-xs font-semibold text-brand hover:bg-brand-soft/60 hover:underline"
+                      >
                         {t('dash.common.open')}
                         <span className="sr-only"> {t('dash.nav.irrigation')}</span>
                       </Link>
@@ -221,9 +219,9 @@ export default function OverviewPage() {
 
                   {/* alerts */}
                   <Card>
-                    <CardHeader>
+                    <CardHeader className="items-center">
                       <CardTitle>{t('dash.overview.alertsTitle')}</CardTitle>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1">
                         {data.alerts.length > 0 && (
                           <ListenButton
                             iconOnly
@@ -233,7 +231,10 @@ export default function OverviewPage() {
                             }
                           />
                         )}
-                        <Link to="/dashboard/alerts" className="rounded text-xs font-semibold text-brand hover:underline">
+                        <Link
+                          to="/dashboard/alerts"
+                          className="-my-1.5 inline-flex min-h-9 items-center rounded-lg px-2 text-xs font-semibold text-brand hover:bg-brand-soft/60 hover:underline"
+                        >
                           {t('dash.common.open')}
                           <span className="sr-only"> {t('dash.nav.alerts')}</span>
                         </Link>
@@ -284,21 +285,21 @@ function WeatherBlock({ weather }: { weather: Weather }) {
   const tempRange = Math.max(1, weekMax - weekMin)
 
   return (
-    <div className="space-y-4">
+    <div className="grid gap-4 lg:grid-cols-[minmax(260px,0.75fr)_1.25fr] lg:items-start">
       {/* Current weather hero */}
-      <div className="rounded-2xl border border-surface-line/70 bg-gradient-to-br from-surface to-surface-muted/40 p-3.5">
+      <div className="rounded-2xl border border-surface-line/70 bg-gradient-to-br from-surface to-surface-muted/40 p-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className={cn('grid size-12 place-items-center rounded-2xl ring-1 shadow-xs', theme.bg, theme.ring)}>
+            <span className={cn('grid size-12 shrink-0 place-items-center rounded-2xl ring-1 shadow-xs', theme.bg, theme.ring)}>
               <NowIcon className={cn('size-6.5', theme.text)} />
             </span>
             <div>
-              <div className="flex items-baseline gap-2">
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                 <span className="text-3xl font-bold leading-none tracking-tight text-ink">
                   {weather.now.temp}°
                 </span>
                 {weather.days[0] && (
-                  <span className="text-caption font-medium text-ink/50 tabular-nums">
+                  <span className="text-caption font-medium text-ink/65 tabular-nums">
                     {weather.days[0].max}° / {weather.days[0].min}°
                   </span>
                 )}
@@ -311,17 +312,17 @@ function WeatherBlock({ weather }: { weather: Weather }) {
 
           <div className="space-y-1 text-right text-caption text-ink/70">
             {weather.now.rainfall !== undefined && (
-              <p className="flex items-center justify-end gap-1.5 tabular-nums">
+              <p className="flex items-center justify-end gap-1.5 whitespace-nowrap tabular-nums">
                 <CloudRain className="size-3.5 text-sky-500" />
                 <span>{t('dash.overview.rainfall', { mm: weather.now.rainfall })}</span>
               </p>
             )}
-            <p className="flex items-center justify-end gap-1.5 tabular-nums">
+            <p className="flex items-center justify-end gap-1.5 whitespace-nowrap tabular-nums">
               <Droplets className="size-3.5 text-teal-500" />
               <span>{t('dash.overview.humidity', { pct: weather.now.humidity })}</span>
             </p>
-            <p className="flex items-center justify-end gap-1.5 tabular-nums">
-              <Wind className="size-3.5 text-slate-400" />
+            <p className="flex items-center justify-end gap-1.5 whitespace-nowrap tabular-nums">
+              <Wind className="size-3.5 text-slate-500" />
               <span>{t('dash.overview.wind', { kmh: weather.now.windKmh })}</span>
             </p>
           </div>
@@ -329,10 +330,10 @@ function WeatherBlock({ weather }: { weather: Weather }) {
       </div>
 
       {/* Forecast header & view switch */}
-      <div>
-        <div className="mb-2 flex items-center justify-between px-0.5">
-          <div className="flex items-center gap-1.5 text-2xs font-bold uppercase tracking-wider text-ink/55">
-            <CalendarDays className="size-3 text-ink/45" />
+      <div className="min-w-0">
+        <div className="mb-2 flex items-center justify-between gap-2 px-0.5">
+          <div className="flex items-center gap-1.5 text-2xs font-bold uppercase tracking-wider text-ink/65">
+            <CalendarDays className="size-3 text-ink/55" />
             <span>{t('dash.overview.forecast7d')}</span>
           </div>
           <div className="flex items-center gap-0.5 rounded-lg bg-surface-muted p-0.5">
@@ -341,11 +342,11 @@ function WeatherBlock({ weather }: { weather: Weather }) {
               onClick={() => setView('list')}
               aria-label={t('dash.common.list')}
               className={cn(
-                'flex items-center gap-1 rounded-md px-2 py-0.5 text-2xs font-medium transition-all',
-                view === 'list' ? 'bg-white font-semibold text-ink shadow-xs dark:bg-surface' : 'text-ink/60 hover:text-ink'
+                'flex min-h-8 items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors',
+                view === 'list' ? 'bg-white font-semibold text-ink shadow-xs dark:bg-surface' : 'text-ink/65 hover:text-ink'
               )}
             >
-              <List className="size-3" />
+              <List className="size-3.5" />
               <span>{t('dash.common.list')}</span>
             </button>
             <button
@@ -353,11 +354,11 @@ function WeatherBlock({ weather }: { weather: Weather }) {
               onClick={() => setView('cards')}
               aria-label={t('dash.common.cards')}
               className={cn(
-                'flex items-center gap-1 rounded-md px-2 py-0.5 text-2xs font-medium transition-all',
-                view === 'cards' ? 'bg-white font-semibold text-ink shadow-xs dark:bg-surface' : 'text-ink/60 hover:text-ink'
+                'flex min-h-8 items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors',
+                view === 'cards' ? 'bg-white font-semibold text-ink shadow-xs dark:bg-surface' : 'text-ink/65 hover:text-ink'
               )}
             >
-              <LayoutGrid className="size-3" />
+              <LayoutGrid className="size-3.5" />
               <span>{t('dash.common.cards')}</span>
             </button>
           </div>
@@ -399,14 +400,14 @@ function WeatherBlock({ weather }: { weather: Weather }) {
                         {d.rainChance}%
                       </span>
                     ) : (
-                      <span className="text-2xs text-ink/30">—</span>
+                      <span className="text-2xs text-ink/50">—</span>
                     )}
                   </div>
 
                   {/* Temperature bar - only the bar itself shrinks, min/max labels never clip */}
                   <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1.5">
-                    <span className="w-6 shrink-0 text-right text-caption tabular-nums text-ink/50">{d.min}°</span>
-                    <div className="relative h-1.5 w-full min-w-[28px] max-w-20 rounded-full bg-surface-muted overflow-hidden">
+                    <span className="w-6 shrink-0 text-right text-caption tabular-nums text-ink/65">{d.min}°</span>
+                    <div className="relative h-1.5 w-full min-w-[28px] max-w-28 rounded-full bg-surface-muted overflow-hidden">
                       <div
                         className="absolute top-0 bottom-0 rounded-full bg-gradient-to-r from-teal-400 via-amber-400 to-rose-400"
                         style={{
@@ -433,7 +434,7 @@ function WeatherBlock({ weather }: { weather: Weather }) {
                 <div
                   key={d.date}
                   className={cn(
-                    'min-w-[92px] flex-1 snap-start rounded-xl border border-surface-line bg-surface p-2.5 text-center transition-all hover:border-ink/20 hover:shadow-xs',
+                    'min-w-[92px] flex-1 snap-start rounded-xl border border-surface-line bg-surface p-2.5 text-center transition-colors hover:border-ink/20',
                     isToday && 'border-brand/40 bg-brand-soft/25'
                   )}
                 >
@@ -444,7 +445,7 @@ function WeatherBlock({ weather }: { weather: Weather }) {
                     <Icon className={cn('size-4', dTheme.text)} />
                   </span>
                   <p className="text-xs font-bold tabular-nums text-ink">
-                    {d.max}° <span className="font-normal text-ink/50 text-caption">{d.min}°</span>
+                    {d.max}° <span className="font-normal text-ink/65 text-caption">{d.min}°</span>
                   </p>
                   <div className="mt-1">
                     {d.rainChance > 0 ? (
@@ -453,7 +454,7 @@ function WeatherBlock({ weather }: { weather: Weather }) {
                         {d.rainChance}%
                       </span>
                     ) : (
-                      <span className="text-2xs text-ink/30">0%</span>
+                      <span className="text-2xs text-ink/50">0%</span>
                     )}
                   </div>
                 </div>
