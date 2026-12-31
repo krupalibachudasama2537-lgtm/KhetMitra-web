@@ -14,6 +14,8 @@ export const LIVE_FARM_ID = 'farm-main'
 /** A reading older than this means the station is silent: the dashboard goes back to simulation */
 export const LIVE_MAX_AGE_MS = 90_000
 export const LIVE_POLL_MS = 10_000
+/** window event sent when the station starts the pump or sees movement (detail: 'pump' | 'motion') */
+export const STATION_EVENT = 'km-station'
 /** the full 24 h history is fetched at first and then this often; in between only the newest reading */
 export const LIVE_HISTORY_REFRESH_MS = 5 * 60_000
 
@@ -41,8 +43,8 @@ export interface LiveFeed {
   latest: LiveReading | null
   /** oldest first, one point a minute. null = not requested this time (a light poll) */
   history: LiveHistoryPoint[] | null
-  /** motion events, oldest first */
-  events: { t: string }[]
+  /** motion and pump-start events, oldest first */
+  events: { t: string; type?: 'motion' | 'pump' }[]
 }
 
 const BASE = ((import.meta.env.VITE_SENSOR_API as string | undefined) ?? '').replace(/\/$/, '')

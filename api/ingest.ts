@@ -14,7 +14,7 @@
  * What is stored in Redis:
  *   sensor:latest   hash   the newest reading (+ time)
  *   sensor:history  list   one reading per minute, newest first, 24 h
- *   sensor:events   list   motion events (at most one per 30 s), newest first
+ *   sensor:events   list   motion events (at most one per 30 s) and pump starts, newest first
  *   alert:dry       lock   "dry soil" already sent (6 h, or until the soil is wet again)
  *   alert:motion    lock   "movement" already sent (10 min)
  */
@@ -162,6 +162,7 @@ export default async function handler(req: Req, res: Res) {
   const motion = b.motion === 1 || b.motion === true
   const pirReady = b.pirReady === true || b.pirReady === 1
   const soilRaw = num(b.soilRaw) ?? 0
+  const pumpStart = b.pumpStart === true || b.pumpStart === 1 // sent once, when the station switches the pump on
   const deviceId = typeof b.deviceId === 'string' ? b.deviceId.slice(0, 24) : 'AS-01'
 
   const now = Date.now()
@@ -185,6 +186,10 @@ export default async function handler(req: Req, res: Res) {
     }
     if (motionDue) {
       more.push(['LPUSH', 'sensor:events', JSON.stringify({ t, type: 'motion' })])
+      more.push(['LTRIM', 'sensor:events', 0, 49])
+    }
+    if (pumpStart) {
+      more.push(['LPUSH', 'sensor:events', JSON.stringify({ t, type: 'pump' })])
       more.push(['LTRIM', 'sensor:events', 0, 49])
     }
     if (more.length) await redis(more)

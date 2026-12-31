@@ -9,7 +9,7 @@
  * - Supports simulated demo events ("Soil too dry", "Wild animal detected", "Pest outbreak", "Low battery").
  */
 
-import { fetchLiveFeed, liveSeries, LIVE_FARM_ID, LIVE_HISTORY_REFRESH_MS, LIVE_MAX_AGE_MS, LIVE_POLL_MS, type LiveFeed } from '@/lib/liveSensors'
+import { fetchLiveFeed, liveSeries, LIVE_FARM_ID, LIVE_HISTORY_REFRESH_MS, LIVE_MAX_AGE_MS, LIVE_POLL_MS, STATION_EVENT, type LiveFeed } from '@/lib/liveSensors'
 import {
   MOCK_ALERTS,
   MOCK_FARMER,
@@ -186,9 +186,15 @@ class StationSimulator {
       this.motionInit = true
       this.lastMotionT = newest
     } else {
+      const seen = this.lastMotionT // a pump start and a movement can have the same time
       for (const e of feed.events) {
-        if (e.t > this.lastMotionT) {
+        if (e.t > seen) {
           this.lastMotionT = e.t
+          // pop-up only for something that has just happened (not for old events after the tab was in the background)
+          if (Date.now() - Date.parse(e.t) < LIVE_MAX_AGE_MS) {
+            window.dispatchEvent(new CustomEvent(STATION_EVENT, { detail: e.type ?? 'motion' }))
+          }
+          if (e.type === 'pump') continue
           farm.alerts.unshift({
             id: `al-live-${e.t}`,
             type: 'animal',

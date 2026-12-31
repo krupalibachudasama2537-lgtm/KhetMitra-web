@@ -7,6 +7,7 @@ import { MobileTabBar } from './MobileTabBar'
 import { OfflineBanner } from './OfflineBanner'
 import { Sidebar } from './Sidebar'
 import { SpeechProvider } from './SpeechProvider'
+import { StationPopups } from './StationPopups'
 import { PageSkeleton } from './states'
 import { Topbar } from './Topbar'
 
@@ -42,6 +43,7 @@ export function DashboardLayout() {
           </div>
           <MobileTabBar />
           <Toaster />
+          <StationPopups />
         </div>
       </SpeechProvider>
     </DashboardProvider>

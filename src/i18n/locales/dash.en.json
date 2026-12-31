@@ -35,7 +35,7 @@
     "notificationsCount": "Notifications, {{count}} unread",
     "profile": "Profile",
     "speaking": "Speaking…",
-    "simMode": "Demo data",
+    "simMode": "Simulation mode",
     "liveMode": "Live sensors",
     "liveHint": "Soil moisture, air temperature, humidity and movement are live from the station. pH, salinity, battery and the pump are still simulated.",
     "simulateEvent": "Simulate event",
@@ -552,8 +552,6 @@
     "voiceDesc": "Used by the station speaker, alert calls and Play voice.",
     "demo": "Demo data",
     "demoDesc": "Change how the mock API behaves to preview loading, empty and error states.",
-    "demoTools": "Demo tools",
-    "demoToolsDesc": "Show the Simulate event button in the top bar.",
     "mode": {
       "normal": "Normal",
       "slow": "Slow network",
@@ -589,6 +587,12 @@
     "fallbackBody": "No {{lang}} voice is installed on this device. The station speaker and alert calls use recorded audio. You can install a voice in your phone settings (Text-to-speech).",
     "fallbackText": "Message",
     "close": "OK"
+  },
+  "stationPopup": {
+    "pumpTitle": "Pump started",
+    "pumpText": "The station has switched the water pump on.",
+    "motionTitle": "Movement detected",
+    "motionText": "Something moved near the station. The sensor cannot tell what it was."
   },
   "offline": {
     "banner": "No internet. Weather and prices may be old or sample data. Station readings are not live. Crop Doctor works on this device.",

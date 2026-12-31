@@ -4,7 +4,7 @@
  * What the dashboard reads: the newest station reading, the last 24 h of history (1 point per minute),
  * and recent motion events. Public and read-only (the demo dashboard has no login).
  * Response: { configured, latest: {t, ageSec, deviceId, moisture, temperature, humidity, motion, pirReady, soilRaw} | null,
- *             history: [{t, moisture, temperature, humidity}] oldest first (null with ?history=0), events: [{t}] oldest first }
+ *             history: [{t, moisture, temperature, humidity}] oldest first (null with ?history=0), events: [{t, type}] oldest first }
  */
 interface Res {
   status(code: number): Res
@@ -84,7 +84,9 @@ export default async function handler(req: { url?: string }, res: Res) {
           .filter((p) => p.moisture !== null)
           .reverse()
       : null // not requested
-    const events = parse(evRes.result).map((e) => ({ t: String(e.t) })).reverse()
+    const events = parse(evRes.result)
+      .map((e) => ({ t: String(e.t), type: e.type === 'pump' ? 'pump' : 'motion' }))
+      .reverse()
 
     return res.status(200).json({ configured: true, latest, history, events })
   } catch (err) {
